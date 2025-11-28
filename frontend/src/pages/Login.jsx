@@ -2,11 +2,13 @@ import { useState } from "react";
 import axios from "axios";
 import { useNavigate, Link } from "react-router-dom";
 import Logo from "../lowgow.png";
-import LoginImage from "../loginimage.png"; // <-- Make sure this file exists
+import LoginImage from "../loginimage.png";
+import { Eye, EyeOff } from "lucide-react";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false); // 👈 ADDED
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
@@ -21,9 +23,7 @@ export default function Login() {
       localStorage.setItem("token", data.token);
       localStorage.setItem("userInfo", JSON.stringify(data));
 
-      /*alert(`Welcome, ${data.fullName || data.name || "User"}!`);*/
       alert(`Welcome, ${data.name}!`);
-
 
       if (data.role === "Admin") {
         navigate("/admin/dashboard");
@@ -42,7 +42,7 @@ export default function Login() {
     <div className="form-container">
       <div className="login-card">
 
-        {/* LEFT IMAGE (missing before) */}
+        {/* LEFT IMAGE */}
         <div
           className="login-image"
           style={{
@@ -70,13 +70,20 @@ export default function Login() {
               required
             />
 
-            <input
-              type="password"
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+            {/* PASSWORD WITH SHOW/HIDE TOGGLE */}
+            <div className="password-wrapper">
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+
+            <span className="toggle-password" onClick={() => setShowPassword(!showPassword)}>
+  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+</span>
+</div>
 
             <button type="submit">Login</button>
           </form>

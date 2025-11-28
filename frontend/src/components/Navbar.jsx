@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import "../components/Navbar.css";
+
 export default function Navbar() {
   const navigate = useNavigate();
   const user = JSON.parse(localStorage.getItem("userInfo"));
@@ -10,9 +11,10 @@ export default function Navbar() {
   };
 
   return (
-    <nav>
+    <nav className="top-navbar">
       <div className="brand">💄 IMS Cosmetics</div>
-      <div>
+
+      <div className="nav-links">
         {!user ? (
           <>
             <Link to="/login">Login</Link>
@@ -21,17 +23,14 @@ export default function Navbar() {
         ) : (
           <>
             {user.role === "Admin" && (
-              <Link to="/admin/products">Admin Dashboard</Link>
-        
-        )}
-            <button onClick={handleLogout}>Logout</button>
-
-           
-            {user.role === "User" && (
-             <Link to="/user-dashboard">User Dashboard</Link>
-
-
+              <Link to="/admin/dashboard">Admin Dashboard</Link>
             )}
+
+            {user.role === "User" && (
+              <Link to="/user-dashboard">User Dashboard</Link>
+            )}
+
+            <button onClick={handleLogout}>Logout</button>
           </>
         )}
       </div>

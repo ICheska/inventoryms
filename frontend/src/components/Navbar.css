@@ -1,39 +1,41 @@
-/* --- Navbar --- */
-nav {
+/* --- TOP NAVBAR --- */
+.top-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 60px;
+  width: 100%;
+  background: #e6a4b4;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 15px 30px;
-  background-color:  #e45078;
+  justify-content: space-between;
+  padding: 0 25px;
+  z-index: 2000;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.15);
 }
 
-nav .brand {
+.top-navbar .brand {
   font-weight: 700;
   font-size: 25px;
-  color: #222222;
-
+  color: #222;
 }
 
-nav a {
+.top-navbar a {
   margin-right: 15px;
-  font-weight: 800;
-  color: #555555;
-
+  font-weight: 700;
+  color: #444;
+  text-decoration: none;
 }
 
-
-nav button {
-  
-background-color: #fb8daa;
-  border: #222222;
+.top-navbar button {
+  background: #fb8daa;
+  border: none;
   padding: 6px 12px;
-  border-radius: 6px;
-  margin-left: 10px;
   border-radius: 10px;
   font-size: 15px;
+  cursor: pointer;
 }
 
-nav button:hover {
-  background-color: #fc7a9c;
+.top-navbar button:hover {
+  background: #fc7a9c;
 }
-

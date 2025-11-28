@@ -2,20 +2,23 @@ import { Link, useLocation } from "react-router-dom";
 import React, { useState, useEffect } from "react";
 import "../components/sidebar.css";
 
-export default function UserSidebar() {
+export default function UserSidebar({ onToggle }) {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
 
-  // Auto-close when navigating (mobile only)
   useEffect(() => {
-    if (window.innerWidth <= 768) {
-      setIsOpen(false);
-    }
+    if (window.innerWidth <= 768) setIsOpen(false);
   }, [location.pathname]);
+
+  const toggleSidebar = () => {
+    const newState = !isOpen;
+    setIsOpen(newState);
+    if (onToggle) onToggle(newState);
+  };
 
   return (
     <div>
-      <button className="toggle-btn" onClick={() => setIsOpen(!isOpen)}>
+      <button className="toggle-btn" onClick={toggleSidebar}>
         {isOpen ? "✕" : "☰"}
       </button>
 

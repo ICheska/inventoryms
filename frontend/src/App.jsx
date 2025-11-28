@@ -6,6 +6,9 @@ import {
   useLocation,
 } from "react-router-dom";
 
+//n
+import { useState } from "react";
+
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 
@@ -51,6 +54,11 @@ import SalesHistory from "./pages/admin/SalesHistory";
 function AppContent() {
   const location = useLocation();
 
+//sidebar n
+  const [adminSidebarOpen, setAdminSidebarOpen] = useState(false);
+ const [userSidebarOpen, setUserSidebarOpen] = useState(false);
+
+
   const hideUI =
     location.pathname === "/login" || location.pathname === "/register";
 
@@ -71,18 +79,32 @@ function AppContent() {
     <div>
       {!hideUI && <Navbar />}
 
-      {!hideUI && role === "Admin" && <AdminSidebar />}
-      {!hideUI && role === "User" && <UserSidebar />}
 
-      <div
-        className="main-content"
-        style={{
-          marginLeft: !hideUI ? "250px" : "0",
-          marginTop: !hideUI ? "60px" : "0",
-          padding: "20px",
-          transition: "0.3s",
-        }}
-      >
+      {!hideUI && role === "Admin" && ( <AdminSidebar onToggle={setAdminSidebarOpen} /> ) }
+
+
+      {!hideUI && role === "User" && <UserSidebar onToggle={setUserSidebarOpen}/>}
+
+     <div
+  className="main-content"
+  style={{
+    marginLeft: !hideUI
+      ? role === "Admin"
+        ? adminSidebarOpen
+          ? "250px"
+          : "72px"
+        : role === "User"
+        ? userSidebarOpen
+          ? "250px"
+          : "72px"
+        : "0"
+      : "0",
+    marginTop: !hideUI ? "60px" : "0",
+    padding: "20px",
+    transition: "0.3s",
+  }}
+>
+
         <Routes>
           {/* Auth routes */}
           <Route path="/" element={<Navigate to={defaultRoute} />} />
@@ -116,6 +138,7 @@ function AppContent() {
         </Routes>
       </div>
     </div>
+    
   );
 }
 

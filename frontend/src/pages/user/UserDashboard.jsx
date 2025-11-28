@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 /*import "../../UserDashboard";*/
 /*import UserDashboard from "./UserDashboard";*/
-import "../../user-dashboard.css";
-
+/*import "../../user-dashboard.css";*/
+import "./UserDashboard.css";
 
 
 export default function UserDashboard() {
@@ -41,8 +41,11 @@ console.log("SUMMARY DATA:", data);
 
 
   return (
-    <div className="user-dashboard">
-      <h1 className="title">User Dashboard</h1>
+    <div className="user-dashboard-container">
+
+    <div className="user-dashboard-main">
+
+      <h1 className="user-admin-title">User Dashboard</h1>
 
       {/* DASHBOARD CARDS */}
       <div className="card-grid">
@@ -88,6 +91,7 @@ console.log("SUMMARY DATA:", data);
             </tbody>
           </table>
         )}
+      </div>
       </div>
     </div>
   );

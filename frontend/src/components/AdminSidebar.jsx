@@ -2,21 +2,24 @@ import { Link, useLocation } from "react-router-dom";
 import React, { useState, useEffect } from "react";
 import "../components/sidebar.css";
 
-export default function AdminSidebar() {
+export default function AdminSidebar({ onToggle }) {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
 
-  // Auto-close on navigation (mobile only)
   useEffect(() => {
-    if (window.innerWidth <= 768) {
-      setIsOpen(false);
-    }
+    if (window.innerWidth <= 768) setIsOpen(false);
   }, [location.pathname]);
+
+  const toggleSidebar = () => {
+    const newState = !isOpen;
+    setIsOpen(newState);
+    if (onToggle) onToggle(newState);
+  };
 
   return (
     <div>
-      {/* Toggle Button */}
-      <button className="toggle-btn" onClick={() => setIsOpen(!isOpen)}>
+      {/* Toggle Button BELOW NAVBAR */}
+      <button className="toggle-btn" onClick={toggleSidebar}>
         {isOpen ? "✕" : "☰"}
       </button>
 
@@ -50,8 +53,6 @@ export default function AdminSidebar() {
               <span className="menu-text">Manage Accounts</span>
             </Link>
           </li>
-
-         {/*<li style={{ marginTop: "20px", opacity: 0.6 }}>─── Sales ───</li>*/}
 
           <li>
             <Link className="menu-item" to="/admin/sales/create">

@@ -2,7 +2,35 @@
  margin: 0;
   padding: 0;
   box-sizing: border-box;
+  
 }
+
+body{
+/* background-color:  #d6d5d5;*/
+ background-color: #FCF5EE;
+}
+
+
+
+/* REMOVE WHITE BOX BEHIND LOGIN CARD */
+.form-container {
+  background: none;
+  border: none;
+  box-shadow: none;
+  width: auto;
+  height: auto;
+  padding: 0;
+  margin: 0;
+   display: flex;
+  justify-content: center; 
+  align-items: center;
+  background: #ffffff; 
+  align-items: center;
+      
+  height: 100vh;           
+}
+
+
 
 /* --- Form Container --- */
 .ims-logo {
@@ -10,7 +38,6 @@
   width: 55px;   /* Small like in your sample */
   display: block;
   margin-bottom: -30px;
-  color: #fc7a9c;
   margin-top: 0px;
   margin: 0;
 }
@@ -31,28 +58,8 @@
   font-size: 14px;
 
 }
-
-
-/*.form-container h2 {
-  text-align: center;
-  margin-bottom: 25px;
-  font-weight: 600;
-  color: #000000;
-}*/
-
-/*.form-container {
-  width: 900px;
-  height: 50vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
   
-  margin: 120px auto;
-  padding: 40px;
-  box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.00); /* soft shadow */;
-  
-  
-*/
+
 
 .form-container input {
   width: 100%;
@@ -101,19 +108,6 @@
 }
 
 
-/* box */
-.login-card {
-flex-direction: row;
-display: flex;
-/*background: #f8b1c4;*/
-/*border-radius: 12px;*/
-/*overflow: hidden;*/
-width: 500px;
-height: 400px;
-box-shadow: 0 4px 12px rgb(119, 115, 117);
-}
-
-/* logo and ims cosmetics*/
 .login-title  {
   
   display: flex;
@@ -130,13 +124,18 @@ box-shadow: 0 4px 12px rgb(119, 115, 117);
 
 flex-direction: row;
 display: flex;
-background: #f8b1c4;
+/*background: #f8b1c4;*/
 border-radius: 12px;
 overflow: hidden;
-width: 500px;
-height: 400px;
+width: 550px;
+height: 500px;
 box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+justify-content: center;
+text-align: center;
 
+
+  
+ 
 }
 
 .login-header {
@@ -164,12 +163,11 @@ justify-content: center;
 
 .login-title h2 {
 
-  /*display: flex;*/
-  /*flex-direction: column;*/
+ 
   line-height: 1.1;
   text-align: left; 
   display: flex;
-  flex-direction: column;   /* IMS above Cosmetics */
+  flex-direction: column; 
   line-height: 1.1;
   text-align: left;
   margin: -4px;
@@ -185,11 +183,11 @@ justify-content: center;
 }
 
 .login-right {
-   width:
-    50%;
-   padding: 30px;
+  width: 50%;
+  padding: 30px;
   flex: 1;
-  background-color: #f5a9c2;
+  /*background-color: #f5a9c2;*/
+  background-color: #dedada;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -230,12 +228,40 @@ justify-content: center;
   /*width: 140%; */
   width: 235px;
   margin-bottom: 10px;  
+color: #000000;
   
 }
+
 
 .login-form h2{
   justify-content: center;
 margin-right: 12px;
 /*background-image: url("src/logo.png");*/
 
+}
+
+
+.password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-wrapper input {
+  width: 100%;
+  padding-right: 40px; /* space for icon */
+}
+
+.toggle-password {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  user-select: none;
+  font-size: 18px;
+  opacity: 0.7;
+}
+
+.toggle-password:hover {
+  opacity: 1;
 }

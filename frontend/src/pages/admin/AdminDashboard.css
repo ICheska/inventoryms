@@ -5,13 +5,13 @@
 }
 
 /* Main content beside sidebar */
-.dashboard-main {
+.admin-dashboard-main {
   flex: 1;
   padding: 20px;
 }
 
 /* Dashboard title */
-.dashboard-title {
+.admin-dashboard-title {
   font-size: 28px;
   margin-bottom: 20px;
 }
@@ -25,7 +25,8 @@
 /* Individual stat card */
 .stat-card {
   flex: 1;
-  background: #ffffff;
+  /*background: #e0dede;*/
+  background: #BBBBBB;
   padding: 20px;
   border-radius: 12px;
   text-align: center;
@@ -63,4 +64,16 @@
 
 .btn-action:hover {
   background: #ff4d94;
+}
+
+.charts-container {
+  margin-top: 30px;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.charts-container h2 {
+  margin-bottom: 15px;
 }

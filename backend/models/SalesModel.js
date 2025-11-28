@@ -4,6 +4,50 @@ const salesSchema = new mongoose.Schema(
   {
     items: [
       {
+        productId: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Product",
+        },
+        name: String,
+        company: String,
+        price: Number,
+        cost: Number,
+        quantity: Number,
+        total: Number,
+      },
+    ],
+    
+    totalAmount: Number,
+    totalProfit: Number,
+    refunded: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  { timestamps: true }
+);
+
+export default mongoose.model("Sale", salesSchema);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*import mongoose from "mongoose";
+
+const salesSchema = new mongoose.Schema(
+  {
+    items: [
+      {
         _id: String,
         name: String,
         company: String,
@@ -17,4 +61,4 @@ const salesSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export default mongoose.model("Sale", salesSchema);
+export default mongoose.model("Sale", salesSchema);*/

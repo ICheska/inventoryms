@@ -1,97 +1,49 @@
-/* ===== Sidebar Wrapper ===== */
+/* FIX: Sidebar now below navbar */
 .sidebar {
-  height: 100vh;
-  background: #ffb6c1;
+  height: calc(100vh - 60px);
+  background: #a3a3a3;
   position: fixed;
-  top: 0;
+  top: 60px;
   left: 0;
-  padding-top: 60px;
+  padding-top: 10px;
   overflow-y: auto;
   transition: width 0.3s ease;
   display: flex;
   flex-direction: column;
   box-shadow: 2px 0 5px rgba(0, 0, 0, 0.15);
   scrollbar-width: none;
+  z-index: 1500;
 }
 
-.sidebar::-webkit-scrollbar {
-  display: none;
-}
-
-/* Expanded */
 .sidebar.open {
   width: 250px;
 }
 
-/* Collapsed */
 .sidebar.closed {
   width: 72px;
 }
 
-/* ===== Menu List ===== */
-.sidebar-menu {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
+.sidebar-menu { list-style: none; padding: 0; margin: 0; }
 
 .menu-item {
   display: flex;
   align-items: center;
   padding: 12px 16px;
   gap: 14px;
-  text-decoration: none;
   color: black;
-  width: 100%;
   border-radius: 10px;
-  transition: background 0.2s ease;
+  text-decoration: none;
 }
 
-.menu-item:hover {
-  background: rgba(255, 255, 255, 0.3);
-}
-
-.menu-icon {
-  font-size: 22px;
-  width: 26px;
-  text-align: center;
-}
-
-.menu-text {
-  font-size: 16px;
-  white-space: nowrap;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-/* ===== Collapsed mode ===== */
-.sidebar.closed .menu-item {
-  flex-direction: column;
-  gap: 4px;
-  justify-content: center;
-  padding: 12px 0;
-}
-
-.sidebar.closed .menu-icon {
-  font-size: 24px;
-}
-
-.sidebar.closed .menu-text {
-  font-size: 12px;
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* ===== Toggle Button ===== */
 .toggle-btn {
   position: fixed;
-  top: 15px;
+  top: 70px;      /* BELOW NAVBAR */
   left: 15px;
-  background: #ff5d8f;
-  color: white;
+  background: #a3a3a3;
   border: none;
   padding: 10px 14px;
-  font-size: 22px;
   border-radius: 8px;
+  z-index: 1600;
+  font-size: 22px;
   cursor: pointer;
-  z-index: 1000;
 }

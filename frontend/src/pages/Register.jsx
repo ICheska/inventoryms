@@ -3,11 +3,16 @@ import axios from "axios";
 import { useNavigate, Link } from "react-router-dom";
 import Logo from "../lowgow.png";
 import RegisterImage from "../registerimage.png";
+import { Eye, EyeOff } from "lucide-react";
+
+
+
 
 export default function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false); // 👈 ADDED
   const [role, setRole] = useState("User");
   const navigate = useNavigate();
 
@@ -67,15 +72,23 @@ const handleRegister = async (e) => {
               onChange={(e) => setEmail(e.target.value)}
               required
             />
+ {/* PASSWORD WITH SHOW/HIDE */}
+            <div className="password-wrapper">
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
 
-            <input
-              type="password"
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-
+              <span
+                className="toggle-password"
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </span>
+            </div>
             {/* Role Selection */}
             <select
               value={role}
