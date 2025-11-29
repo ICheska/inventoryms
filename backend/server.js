@@ -40,6 +40,10 @@ import salesRoutes from "./routes/salesRoutes.js";
 
 app.use("/api/sales", salesRoutes);
 
+import stockRoutes from "./routes/stockRoutes.js";
+
+
+
 // ✅ Added this
 /*
 
@@ -57,6 +61,9 @@ app.use("/api/products", productRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/inventory", inventoryRoutes);
+
+
+app.use("/api/stocks", stockRoutes);
 
 // ✅ Added this
 /*app.use("/api/customers", customerRoutes);*/

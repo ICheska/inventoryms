@@ -11,6 +11,12 @@ const productSchema = new mongoose.Schema(
     lowStockThreshold: { type: Number, default: 10 },
     image: { type: String },
 
+    // ⭐ ADD THIS (Product Owner)
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: false,
+    },
   },
   { timestamps: true }
 );

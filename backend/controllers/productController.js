@@ -1,10 +1,11 @@
 import Product from "../models/productModel.js";
 //<<<<<<< HEAD
 import StockReceived from "../models/stockReceived.js";
+import StockMovement from "../models/StockMovementModel.js";
 
 
 //w
-export const getUserProducts = async (req, res) => {
+/*export const getUserProducts = async (req, res) => {
   try {
     const products = await Product.find().sort({ productName: 1 });
     res.json(products);
@@ -12,6 +13,16 @@ export const getUserProducts = async (req, res) => {
     res.status(500).json({ message: "Failed to load products" });
   }
 };
+*/
+export const getUserProducts = async (req, res) => {
+  try {
+    const products = await Product.find({ user: req.user._id }).sort({ name: 1 });
+    res.json(products);
+  } catch (error) {
+    res.status(500).json({ message: "Failed to load products" });
+  }
+};
+
 
 // Create product //o
 export const createProduct = async (req, res) => {
@@ -19,14 +30,17 @@ export const createProduct = async (req, res) => {
     const newProduct = new Product({
       ...req.body,
       image: req.file ? req.file.filename : null,
+
+      // ⭐ ADD THIS (product will belong to logged-in user)
+      user: req.user._id,
     });
+
     const saved = await newProduct.save();
     res.status(201).json(saved);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 };
-
 
 
 // Get all products //o
@@ -107,18 +121,6 @@ export const deleteProduct = async (req, res) => {
 
 
 // GET STOCK HISTORY //w
-export const getStockHistory = async (req, res) => {
-  try {
-    const history = await StockReceived.find({
-      product: req.params.id,
-    }).populate("user", "name");
-
-    res.json(history);
-  } catch (error) {
-    res.status(500).json({ message: "Failed to fetch stock history" });
-  }
-};
-
 
 // ADD STOCK (Used by AddStock.jsx)
 export const addStock = async (req, res) => {
@@ -164,10 +166,72 @@ export const addStock = async (req, res) => {
     console.error("Add stock error:", error);
 
     return res.status(500).json({ message: "Server error" });
-  }
-
-
   
-
+  }
 };
+
+
+
+/*export const addStock = async (req, res) => {
+  try {
+    const qty = Number(req.body.quantity);
+
+    // EXTRA OPTIONAL FIELDS (if you want)
+    const supplier = req.body.supplier || "Unknown Supplier";
+    const costPrice = req.body.costPrice || null;
+
+    if (!qty || qty <= 0) {
+      return res.status(400).json({ message: "Quantity must be positive" });
+    }
+
+    // Find product
+    const product = await Product.findById(req.params.id);
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    // ============================
+    //   1️⃣ UPDATE PRODUCT STOCK
+    // ============================
+    product.stock += qty;
+    await product.save();
+
+
+    // ============================
+    //   2️⃣ CREATE STOCK RECEIVED LOG
+    // ============================
+    await StockReceived.create({
+      product: product._id,
+      quantity: qty,
+      supplier,
+      costPrice,
+      user: req.user._id,
+    });
+
+
+    // ============================
+    //   3️⃣ CREATE STOCK MOVEMENT LOG (IN)
+    // ============================
+    await StockMovement.create({
+      product: product._id,
+      quantity: qty,
+      type: "IN",
+      user: req.user._id,
+    });
+
+
+    // ============================
+    //   4️⃣ RETURN SUCCESS
+    // ============================
+    return res.status(200).json({
+      message: "Stock updated successfully",
+      newStock: product.stock,
+    });
+
+  } catch (error) {
+    console.error("Add Stock ERROR:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+*/
 

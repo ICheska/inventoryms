@@ -47,6 +47,11 @@ import CreateSales from "./pages/admin/CreateSales";
 //SALES HISTORY
 import SalesHistory from "./pages/admin/SalesHistory";
 
+//stockmovements
+import UserStockMovements from "./pages/user/UserStockMovements";
+
+
+
 
 
  
@@ -131,9 +136,12 @@ function AppContent() {
           <Route path="/reports" element={<Reports />} />
 
 <Route path="/admin/sales/create" element={<CreateSales />} />
-
-
 <Route path="/admin/sales/history" element={<SalesHistory />} />
+
+
+
+
+     <Route path="/user/stock-movements" element={<UserStockMovements />} />
 
         </Routes>
       </div>

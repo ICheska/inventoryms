@@ -54,3 +54,35 @@
 .top-navbar button:hover {
   background: #d06b8a; /* deeper pink */
 }
+
+
+.profile-area {
+  position: relative;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.profile-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-username {
+  font-weight: 500;
+  color: #333;
+}
+
+/* Make sure the dropdown still positions correctly */
+.profile-dropdown {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  padding: 10px 0;
+  width: 160px;
+  z-index: 1500;
+}

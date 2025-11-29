@@ -9,23 +9,22 @@ export default function AddStock() {
   const [product, setProduct] = useState(null);
   const [quantity, setQuantity] = useState("");
 
+  // ============================
+  // LOAD PRODUCT DETAILS
+  // ============================
   useEffect(() => {
     const fetchProduct = async () => {
       try {
         const token = JSON.parse(localStorage.getItem("userInfo"))?.token;
 
-
         const res = await axios.get(
           `http://localhost:5000/api/products/${id}`,
           {
-            headers: {
-              Authorization: `Bearer ${token}`
-            }
+            headers: { Authorization: `Bearer ${token}` }
           }
         );
 
         setProduct(res.data);
-
       } catch (err) {
         console.error("Error loading product:", err);
       }
@@ -34,36 +33,36 @@ export default function AddStock() {
     fetchProduct();
   }, [id]);
 
-const handleSubmit = async (e) => {
-  e.preventDefault();
 
-  try {
-    const token = JSON.parse(localStorage.getItem("userInfo"))?.token;
+  // ============================
+  //  SUBMIT ADD STOCK
+  // ============================
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-    const res = await axios.put(
-       `http://localhost:5000/api/products/${id}/addStock`,
-      { quantity: Number(quantity) },
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
+    try {
+      const token = JSON.parse(localStorage.getItem("userInfo"))?.token;
 
+      const res = await axios.put(
+        `http://localhost:5000/api/products/${id}/addStock`,
+        { quantity: Number(quantity) }, // BODY DATA
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
-    console.log("Backend response:", res.data);
+      console.log("Backend response:", res.data);
 
-    // 🔥 SUCCESS MESSAGE (correct)
-    alert("Stock added successfully!");
+      alert("Stock added successfully!");
+      navigate("/user/products");
 
-    navigate("/user/products");
-
-  } catch (error) {
-    console.log("Error adding stock:", error.response || error);
-    alert("Failed to add stock");
-  }
-};
-
+    } catch (error) {
+      console.log("Error adding stock:", error.response || error);
+      alert("Failed to add stock");
+    }
+  };
 
   if (!product) return <p>Loading...</p>;
 

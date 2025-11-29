@@ -15,7 +15,9 @@ import { protect, adminOnly } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-// Multer setup
+// =========================
+// MULTER SETUP
+// =========================
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, "uploads"),
   filename: (req, file, cb) => cb(null, Date.now() + "-" + file.originalname),
@@ -23,20 +25,21 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 // =========================
-//        CORRECT ROUTES  
+//        ROUTES  
 // =========================
 
-// USER: Fetch only their products
+// USER → fetch only the products he created (owner)
 router.get("/user", protect, getUserProducts);
 
-// USER: Add stock (employee allowed)
+// USER → Add stock to a product
+// NOTE: Hindi kailangan admin, basta logged in
 router.put("/:id/addStock", protect, addStock);
 
-// Anyone logged in can view products
+// ANY LOGGED-IN USER CAN VIEW PRODUCTS
 router.get("/", protect, getProducts);
 router.get("/:id", protect, getProductById);
 
-// ADMIN ONLY
+// ADMIN ONLY ROUTES
 router.post("/", protect, adminOnly, upload.single("image"), createProduct);
 router.put("/:id", protect, adminOnly, upload.single("image"), updateProduct);
 router.delete("/:id", protect, adminOnly, deleteProduct);
