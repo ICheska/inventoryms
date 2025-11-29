@@ -5,37 +5,52 @@
   left: 0;
   height: 60px;
   width: 100%;
-  background: #e6a4b4;
+  background: #f7dbe2; /* softer luxury pink */
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 25px;
   z-index: 2000;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+  border-bottom: 2px solid #e6a4b4; /* subtle pink border */
 }
 
+/* --- BRAND NAME --- */
 .top-navbar .brand {
   font-weight: 700;
   font-size: 25px;
-  color: #222;
+  color: #6c4a4a; /* mauve, cosmetics tone */
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
+/* --- NAV LINKS --- */
 .top-navbar a {
   margin-right: 15px;
-  font-weight: 700;
-  color: #444;
+  font-weight: 600;
+  color: #6c4a4a; /* mauve text */
   text-decoration: none;
+  transition: 0.2s ease;
 }
 
+.top-navbar a:hover {
+  color: #d06b8a; /* soft rose pink hover */
+}
+
+/* --- LOGOUT BUTTON --- */
 .top-navbar button {
-  background: #fb8daa;
+  background: #e6a4b4; /* rose pink */
   border: none;
-  padding: 6px 12px;
+  padding: 6px 14px;
   border-radius: 10px;
-  font-size: 15px;
+  font-size: 14px;
   cursor: pointer;
+  color: #fff;
+  font-weight: 600;
+  transition: 0.2s ease;
 }
 
 .top-navbar button:hover {
-  background: #fc7a9c;
+  background: #d06b8a; /* deeper pink */
 }

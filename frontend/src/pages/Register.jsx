@@ -1,287 +1,114 @@
 import { useState } from "react";
 import axios from "axios";
-import { useNavigate, Link } from "react-router-dom";
-import Logo from "../lowgow.png";
-import RegisterImage from "../registerimage.png";
-import { Eye, EyeOff } from "lucide-react";
-
-
-
+import { Link, useNavigate } from "react-router-dom";
+import { User, Mail, Lock, Eye, EyeOff } from "lucide-react";
+import "./auth.css";
 
 export default function Register() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false); // 👈 ADDED
-  const [role, setRole] = useState("User");
   const navigate = useNavigate();
 
+  const [showPassword, setShowPassword] = useState(false);
 
-const handleRegister = async (e) => {
-    e.preventDefault();
-    try {
-      const { data } = await axios.post(
-        "http://localhost:5000/api/auth/register",
-        { name, email, password, role } // <-- include role
-      );
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    role: "",
+  });
 
-      alert("Registration successful!");
-      navigate("/"); // go back to login
-    } catch (err) {
-      alert("Registration failed");
-      console.error(err);
-    }
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  return (
-    <div className="form-container">
-      <div className="login-card">
-        {/* Left Image */}
-        <div
-          className="login-image"
-          style={{
-            backgroundImage: `url(${RegisterImage})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        ></div>
-
-        {/* Right Side */}
-        <div className="login-right">
-          <div className="login-title">
-            <img src={Logo} alt="IMS Logo" className="ims-logo" />
-            <h2>
-              IMS <br /> Cosmetics
-            </h2>
-          </div>
-
-          {/* Form */}
-          <form onSubmit={handleRegister} className="login-form">
-            <input
-              type="text"
-              placeholder="Name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
-
-            <input
-              type="email"
-              placeholder="Email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
- {/* PASSWORD WITH SHOW/HIDE */}
-            <div className="password-wrapper">
-              <input
-                type={showPassword ? "text" : "password"}
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-
-              <span
-                className="toggle-password"
-                onClick={() => setShowPassword(!showPassword)}
-              >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </span>
-            </div>
-            {/* Role Selection */}
-            <select
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-              required
-              style={{ marginTop: "10px", padding: "8px" }}
-            >
-              <option value="User">User</option>
-              <option value="Admin">Admin</option>
-            </select>
-
-            <button type="submit" style={{ marginTop: "15px" }}>
-              Register
-            </button>
-          </form>
-
-          <p className="register-text">
-            Already have an account? <Link to="/">Login here</Link>
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/*
-  const handleRegister = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
     try {
-      await axios.post("http://localhost:5000/api/auth/register", {
-        name,
-        email,
-        password,
-        role,
-      });
-      alert("✅ Registered successfully! Please login.");
+      await axios.post("http://localhost:5000/api/auth/register", form);
+
+      alert("Registration successful!");
       navigate("/login");
-    } catch (err) {
-      alert("❌ Registration failed");
-      const { data } = await axios.post(
-        "http://localhost:5000/api/auth/register",
-        { name, email, password, role } // <-- include role
-      );
-
-      alert("Registration successful!");
-      navigate("/"); // go back to login
-    } catch (err) {
-      alert("Registration failed");
-      console.error(err);
+    } catch (error) {
+      console.log(error);
+      alert(error.response?.data?.message || "Registration failed!");
     }
   };
 
   return (
-    <div className="form-container">
-      <h2>Register</h2>
-      <form onSubmit={handleRegister}>
-        <input
-          placeholder="Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-        />
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        <select value={role} onChange={(e) => setRole(e.target.value)}>
-          <option value="User">User</option>
-          <option value="Admin">Admin</option>
-        </select>
-        <button type="submit">Register</button>
-      </form>
-      <p>
-        Already have an account? <Link to="/login">Login here</Link>
-      </p>
-      <div className="login-card">
-        {/* Left Image */
-  /*
-        <div
-          className="login-image"
-          style={{
-            backgroundImage: `url(${RegisterImage})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        ></div>
-/*
-       //right 
-        <div className="login-right">
-          <div className="login-title">
-            <img src={Logo} alt="IMS Logo" className="ims-logo" />
-            <h2>
-              IMS <br /> Cosmetics
-            </h2>
-          </div>
-*/
-          /* Form */
-   
-          /*
-        <form onSubmit={handleRegister} className="login-form">
+    <div className="auth-wrapper">
+      <div className="auth-card">
+        <h1 className="auth-title">Create Account</h1>
+        <p className="auth-subtitle">Join the IMS Cosmetics System</p>
+
+        <form onSubmit={handleSubmit}>
+          {/* NAME */}
+          <div className="input-group">
+            <User className="input-icon" size={18} />
             <input
               type="text"
+              name="name"
               placeholder="Full Name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              value={form.name}
+              onChange={handleChange}
               required
             />
+          </div>
 
+          {/* EMAIL */}
+          <div className="input-group">
+            <Mail className="input-icon" size={18} />
             <input
               type="email"
-              placeholder="Email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              name="email"
+              placeholder="Email Address"
+              value={form.email}
+              onChange={handleChange}
               required
             />
+          </div>
 
+          {/* PASSWORD */}
+          <div className="input-group">
+            <Lock className="input-icon" size={18} />
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
+              name="password"
               placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              value={form.password}
+              onChange={handleChange}
               required
             />
 
-            /* Role Selection */
-       /*  
-            <select
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-              required
-              style={{ marginTop: "10px", padding: "8px" }}
+            <span
+              className="toggle-password"
+              onClick={() => setShowPassword(!showPassword)}
             >
-              <option value="User">User</option>
-              <option value="Admin">Admin</option>
-            </select>
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </span>
+          </div>
 
-            <button type="submit" style={{ marginTop: "15px" }}>
-              Register
-            </button>
-          </form>
+          {/* ROLE (FIXED) */}
+          <select
+            name="role"
+            className="auth-select"
+            value={form.role}
+            onChange={handleChange}
+            required
+          >
+            <option value="">Select Role</option>
+            <option value="Admin">Admin</option>
+            <option value="User">Employee</option>
+          </select>
 
-          <p className="register-text">
-            Already have an account? <Link to="/">Login here</Link>
-          </p>
+          <button type="submit" className="auth-btn">
+            Register
+          </button>
+        </form>
+
+        <div className="auth-footer">
+          Already have an account? <Link to="/login">Login</Link>
         </div>
       </div>
     </div>
   );
 }
-*/

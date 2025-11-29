@@ -1,0 +1,185 @@
+/* ------------------------------------
+   CORPORATE COSMETICS THEME
+   Gold + Pink Luxury (LOGIN + REGISTER)
+------------------------------------ */
+
+body {
+  background: #faf6f8; /* soft pink */
+  font-family: "Inter", sans-serif;
+}
+
+/* Center Wrapper */
+.auth-wrapper {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 25px;
+}
+
+/* Card */
+.auth-card {
+  background: #ffffff;
+  width: 430px;
+  padding: 40px 35px;
+  border-radius: 14px;
+
+  border-top: 4px solid #d9a441; /* gold */
+
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.08);
+}
+
+/* Title */
+.auth-title {
+  text-align: center;
+  font-size: 26px;
+  font-weight: 700;
+  color: #d9a441;
+  margin-bottom: 6px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Subtitle */
+.auth-subtitle {
+  text-align: center;
+  font-size: 14px;
+  color: #c9899c;
+  margin-bottom: 28px;
+}
+
+/* Input Group */
+.input-group {
+  position: relative;
+  margin-bottom: 18px;
+}
+
+/* Input styling */
+.input-group input {
+  width: 100%;
+  padding: 12px 42px 12px 42px; /* space for both icons */
+  border: 1px solid #e9cdd8;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 15px;
+  transition: all 0.2s ease;
+}
+
+.input-group input:focus {
+  outline: none;
+  border-color: #d9a441;
+  box-shadow: 0 0 4px rgba(217, 164, 65, 0.35);
+}
+
+/* LEFT ICON (Lucide Icons) */
+.input-icon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  color: #c9889b;
+  pointer-events: none;
+}
+
+/* PASSWORD EYE (Right Icon) */
+.toggle-password {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  color: #c9889b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Select dropdown */
+.auth-select {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid #e9cdd8;
+  background: #fff;
+  font-size: 15px;
+  margin-bottom: 20px;
+  cursor: pointer;
+  transition: 0.2s ease;
+  color: #555;
+}
+
+.auth-select:focus {
+  outline: none;
+  border-color: #d9a441;
+  box-shadow: 0 0 4px rgba(217, 164, 65, 0.35);
+}
+
+/* BUTTON */
+.auth-btn {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(135deg, #d9a441, #e7b45c);
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.auth-btn:hover {
+  background: linear-gradient(135deg, #c49233, #d6a24a);
+  transform: translateY(-1px);
+}
+
+/* Footer */
+.auth-footer {
+  text-align: center;
+  margin-top: 18px;
+  font-size: 14px;
+  color: #8b6e79;
+}
+
+.auth-footer a {
+  color: #d98fb3;
+  font-weight: 600;
+  text-decoration: none;
+}
+/* FIX: Eye icon inside password input */
+.toggle-password {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  color: #555;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* FIX: Make sure icons don't block clicking inputs or buttons */
+.input-icon,
+.toggle-password {
+  z-index: 10;
+  pointer-events: auto;
+}
+
+/* FIX: Ensure input areas can be clicked */
+.input-group input,
+.auth-select,
+.auth-btn {
+  position: relative;
+  z-index: 5;
+  pointer-events: auto !important;
+}
+
+/* FIX: Prevent invisible overlays from blocking clicks */
+.input-group {
+  position: relative;
+  z-index: 1;
+}

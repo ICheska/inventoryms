@@ -1,19 +1,18 @@
 import { useState } from "react";
 import axios from "axios";
 import { useNavigate, Link } from "react-router-dom";
-import Logo from "../lowgow.png";
-import LoginImage from "../loginimage.png";
-import { Eye, EyeOff } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff } from "lucide-react";
+import "./Auth.css";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false); // 👈 ADDED
+  const [showPassword, setShowPassword] = useState(false);
+
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
-
     try {
       const { data } = await axios.post(
         "http://localhost:5000/api/auth/login",
@@ -24,73 +23,57 @@ export default function Login() {
       localStorage.setItem("userInfo", JSON.stringify(data));
 
       alert(`Welcome, ${data.name}!`);
-
-      if (data.role === "Admin") {
-        navigate("/admin/dashboard");
-      } else if (data.role === "User") {
-        navigate("/user-dashboard");
-      } else {
-        alert("Unknown user role!");
-      }
-    } catch (err) {
+      navigate(data.role === "Admin" ? "/admin/dashboard" : "/user-dashboard");
+    } catch {
       alert("Invalid login credentials");
-      console.error(err);
     }
   };
 
   return (
-    <div className="form-container">
-      <div className="login-card">
+    <div className="auth-wrapper">
+      <div className="auth-card">
+        <h2 className="auth-title">IMS Cosmetics</h2>
+        <p className="auth-subtitle">Please login to continue</p>
 
-        {/* LEFT IMAGE */}
-        <div
-          className="login-image"
-          style={{
-            backgroundImage: `url(${LoginImage})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        ></div>
-
-        {/* RIGHT CONTENT */}
-        <div className="login-right">
-          <div className="login-title">
-            <img src={Logo} alt="IMS Logo" className="ims-logo" />
-            <h2>
-              IMS <br /> Cosmetics
-            </h2>
-          </div>
-
-          <form onSubmit={handleLogin} className="login-form">
+        <form onSubmit={handleLogin}>
+          {/* EMAIL */}
+          <div className="input-group">
+            <Mail className="input-icon" size={18} />
             <input
               type="email"
-              placeholder="Email"
+              placeholder="Email Address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
             />
+          </div>
 
-            {/* PASSWORD WITH SHOW/HIDE TOGGLE */}
-            <div className="password-wrapper">
-              <input
-                type={showPassword ? "text" : "password"}
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
+          {/* PASSWORD */}
+          <div className="input-group">
+            <Lock className="input-icon" size={18} />
 
-            <span className="toggle-password" onClick={() => setShowPassword(!showPassword)}>
-  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-</span>
-</div>
+            <input
+              type={showPassword ? "text" : "password"}
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
 
-            <button type="submit">Login</button>
-          </form>
+            {/* 👁 Eye Icon Inside the Input */}
+            <span
+              className="toggle-password"
+              onClick={() => setShowPassword(!showPassword)}
+            >
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </span>
+          </div>
 
-          <p className="register-text">
-            Don’t have an account? <Link to="/register">Register here</Link>
-          </p>
+          <button className="auth-btn">Login</button>
+        </form>
+
+        <div className="auth-footer">
+          Don’t have an account? <Link to="/register">Register here</Link>
         </div>
       </div>
     </div>
