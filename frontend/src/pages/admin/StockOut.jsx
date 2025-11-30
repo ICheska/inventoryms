@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import "./StockOut.css";
+import "../admin/StockOut.css";
 
 export default function StockOut() {
   const [products, setProducts] = useState([]);
+  const [loadingProducts, setLoadingProducts] = useState(true);
 
   const [form, setForm] = useState({
     product: "",
@@ -15,27 +16,42 @@ export default function StockOut() {
 
   const token = JSON.parse(localStorage.getItem("userInfo"))?.token;
 
+  // Load products
   useEffect(() => {
     const loadProducts = async () => {
       try {
         const res = await axios.get("/api/products", {
-          headers: { Authorization: `Bearer ${token}` },
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         });
-        setProducts(res.data);
+
+        // Ensure products is always an array
+        setProducts(Array.isArray(res.data) ? res.data : []);
       } catch (err) {
-        console.error(err);
-        alert("Failed to load products");
+        console.error("Error loading products:", err);
+        alert("Failed to load products. Check your backend or token.");
+      } finally {
+        setLoadingProducts(false);
       }
     };
 
     if (token) loadProducts();
   }, [token]);
 
-  const handleChange = (e) =>
+  const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+  };
 
   const submit = async (e) => {
     e.preventDefault();
+
+    const selected = products.find((p) => p._id === form.product);
+    if (!selected) return alert("Invalid product.");
+
+    if (Number(form.quantity) > selected.stock) {
+      return alert(`Not enough stock. Available: ${selected.stock}`);
+    }
 
     try {
       await axios.post(
@@ -48,11 +64,13 @@ export default function StockOut() {
           date: form.date,
         },
         {
-          headers: { Authorization: `Bearer ${token}` },
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         }
       );
 
-      alert("Stock-Out recorded!");
+      alert("📤 Stock-Out recorded successfully!");
 
       setForm({
         product: "",
@@ -62,8 +80,11 @@ export default function StockOut() {
         date: new Date().toISOString().slice(0, 10),
       });
     } catch (err) {
-      console.error(err);
-      alert("Failed to record stock-out");
+      console.error("Stock-out error:", err);
+      alert(
+        err.response?.data?.message ||
+          "Failed to record stock-out. Try again."
+      );
     }
   };
 
@@ -72,23 +93,29 @@ export default function StockOut() {
       <h2>📤 Stock Out</h2>
 
       <form className="inv-form" onSubmit={submit}>
+        {/* Product Dropdown */}
         <div className="form-row">
           <label>Product</label>
-          <select
-            name="product"
-            value={form.product}
-            onChange={handleChange}
-            required
-          >
-            <option value="">-- Choose Product --</option>
-            {products.map((p) => (
-              <option key={p._id} value={p._id}>
-                {p.name} (Available: {p.stock})
-              </option>
-            ))}
-          </select>
+          {loadingProducts ? (
+            <p>Loading products...</p>
+          ) : (
+            <select
+              name="product"
+              value={form.product}
+              onChange={handleChange}
+              required
+            >
+              <option value="">-- Choose Product --</option>
+              {products.map((p) => (
+                <option key={p._id} value={p._id}>
+                  {p.name} (Available: {p.stock})
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
+        {/* Quantity */}
         <div className="form-row">
           <label>Quantity Released</label>
           <input
@@ -101,6 +128,7 @@ export default function StockOut() {
           />
         </div>
 
+        {/* Released To */}
         <div className="form-row">
           <label>Released To</label>
           <input
@@ -109,10 +137,11 @@ export default function StockOut() {
             value={form.releasedTo}
             onChange={handleChange}
             required
-            placeholder="Name / Department"
+            placeholder="Name / Department / Client"
           />
         </div>
 
+        {/* Purpose */}
         <div className="form-row">
           <label>Purpose / Remarks</label>
           <textarea
@@ -120,10 +149,11 @@ export default function StockOut() {
             value={form.purpose}
             onChange={handleChange}
             required
-            placeholder="Reason for stock-out"
+            placeholder="Reason for releasing this stock"
           ></textarea>
         </div>
 
+        {/* Date */}
         <div className="form-row">
           <label>Date Released</label>
           <input

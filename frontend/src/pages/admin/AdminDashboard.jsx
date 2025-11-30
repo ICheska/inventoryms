@@ -110,7 +110,7 @@ export default function AdminDashboard() {
       <div className="row">
         {/* LEFT SIDEBAR */}
         <div className="col-12 col-md-3 col-lg-2 mb-4">
-          <AdminSidebar />
+          
         </div>
 
         {/* MAIN DASHBOARD */}

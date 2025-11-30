@@ -43,19 +43,6 @@ export const createProduct = async (req, res) => {
 };
 
 
-// Get all products //o
-/*export const getProducts = async (req, res) => {
-  try {
-    const products = await Product.find();
-    const lowStockItems = products.filter(
-      (p) => p.stock <= p.lowStockThreshold
-    );
-    res.json({ products, lowStockItems });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-};
-*/
 export const getProducts = async (req, res) => {
   try {
     const products = await Product.find();
@@ -72,6 +59,23 @@ export const getProducts = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
+
+/*export const getProducts = async (req, res) => {
+  try {
+    const products = await Product.find();
+
+    const updatedProducts = products.map(p => ({
+      ...p._doc,
+      quantity: p.quantity ?? p.stock ?? 0,
+      stock: p.stock ?? p.quantity ?? 0, // ensure stock always exists
+    }));
+
+    res.json(updatedProducts); // ✅ SEND ARRAY DIRECTLY
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};*/
 
 
 
@@ -124,8 +128,6 @@ export const deleteProduct = async (req, res) => {
 
 // ADD STOCK (Used by AddStock.jsx)
 export const addStock = async (req, res) => {
-
-  // ✅ ADD THIS LINE (shows sent quantity + product ID)
   console.log("📥 Add Stock Route Hit!", {
     body: req.body,
     params: req.params,
@@ -143,32 +145,40 @@ export const addStock = async (req, res) => {
       return res.status(400).json({ message: "Quantity must be positive" });
     }
 
-    // Update stock
+    // 1️⃣ UPDATE PRODUCT STOCK
     product.stock += qty;
     await product.save();
 
-    // Record stock log
+    // 2️⃣ RECORD STOCK RECEIVED
     await StockReceived.create({
       product: req.params.id,
       quantity: qty,
       dateReceived: new Date(),
       notes: "Stock added through AddStock page",
+      user: req.user._id,
     });
 
+    // 3️⃣ RECORD STOCK MOVEMENT (IN)
+    await StockMovement.create({
+      product: product._id,
+      quantity: qty,
+      type: "IN",
+      user: req.user._id,
+      date: new Date(),
+    });
+
+    // 4️⃣ RETURN RESPONSE
     return res.status(200).json({
       message: "Stock updated successfully",
       newStock: product.stock,
     });
 
   } catch (error) {
-
-    // ✅ IMPORTANT: show the actual backend error
     console.error("Add stock error:", error);
-
     return res.status(500).json({ message: "Server error" });
-  
   }
 };
+
 
 
 

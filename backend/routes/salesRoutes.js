@@ -1,28 +1,35 @@
 import express from "express";
-import { createSale, getSalesHistory, getSales, refundSale, getSalesStats, } from "../controllers/salesController.js";
-import { protect, adminOnly } from "../middleware/authMiddleware.js";
+import {
+  createSale,
+  getSalesHistory,
+  getSales, 
+  refundSale,
+  getSalesStats,
+  getUserSales
+} from "../controllers/salesController.js";
 
+import { protect, adminOnly } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-// Create Sale
-/*router.post("/create", createSale);*/
+// CREATE SALE (Admin + User)
+router.post("/", protect, createSale);
 
-// CREATE SALE
-router.post("/", protect, adminOnly, createSale);
-
-// Get All Sales
+// ADMIN: Get all sales (full list)
 router.get("/", protect, adminOnly, getSales);
 
-// GET ALL SALES HISTORY
+// ADMIN: Sales History
 router.get("/history", protect, adminOnly, getSalesHistory);
 
-// Refund Sale
+// USER: Their own sales only
+router.get("/my-sales", protect, getUserSales);
+
+// Refund sale (Admin only)
 router.post("/:id/refund", protect, adminOnly, refundSale);
 
-// Dashboard Stats (Total Sales & Profit)
+// Stats (Admin)
 router.get("/stats", protect, adminOnly, getSalesStats);
 
 
-export default router;
 
+export default router;

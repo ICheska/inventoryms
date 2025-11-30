@@ -1,51 +1,325 @@
-.admin-products-container {
-  padding: 30px;
+/* AdminProducts.css
+   Gold + Pink Corporate Theme
+   Light + Dark Mode Compatible
+*/
+
+/* --- COLOR VARIABLES (Light Mode) --- */
+:root {
+  --gold: #d4af37;
+  --pink: #ff5ea2;
+  --pink-100: #ffe7f2;
+  --text: #222;
+  --muted: #6b6b6b;
+
+  /* Light backgrounds */
+  --bg-main: #ffffff;
+  --bg-card: #ffffff;
+  --bg-table: #ffffff;
+
+  --border-color: #ff5ea2;
 }
 
-.admin-products-header {
-  font-size: 28px;
-  font-weight: bold;
+/* --- DARK MODE ACTIVATOR (body.dark-mode) --- */
+.dark-mode {
+  --text: #f0f0f0;
+  --muted: #bbbbbb;
+
+  --bg-main: #0f0f0f;
+  --bg-card: #151515;
+  --bg-table: #1c1c1c;
+  --pink-100: #2a0f1c;
+
+  --border-color: #ff5ea2;
 }
 
-.admin-products-back {
-  margin-bottom: 20px;
-  display: inline-block;
-  text-decoration: none;
+/* --- Page base --- */
+.admin-products-page {
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--text);
+  background: var(--bg-main) !important;
 }
 
-.admin-products-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  margin-top: 20px;
+/* Header title */
+.admin-products-page h1 {
+  color: var(--gold);
+  font-weight: 700;
+  letter-spacing: 0.3px;
 }
 
-.admin-product-card {
-  border: 1px solid #ccc;
+/* Toolbar card */
+.toolbar-card {
+  border: 2px solid var(--gold);
   border-radius: 12px;
-  width: 250px;
-  padding: 10px;
+  background: var(--bg-card) !important;
+  padding: 0;
 }
 
-.admin-product-card img {
-  width: 100%;
-  height: 150px;
-  object-fit: cover;
+/* Card body adjustments */
+.toolbar-card .card-body {
+  padding: 16px;
+  background: var(--bg-card) !important;
+}
+
+/* Input group icon */
+.input-group-text {
+  background: var(--pink-100) !important;
+  border: 1px solid var(--pink);
+  color: var(--pink);
+  min-width: 44px;
+  justify-content: center;
+}
+
+/* Inputs & selects */
+.form-control,
+.form-select {
+  border: 1px solid var(--pink);
+  border-left: none;
   border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  background: var(--bg-card) !important;
+  color: var(--text) !important;
+}
+.form-control:focus,
+.form-select:focus {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(255, 94, 162, 0.12);
+  border-color: var(--pink);
 }
 
-.admin-product-actions {
-  margin-top: 10px;
+/* Buttons */
+.btn {
+  border-radius: 8px;
+  font-weight: 600;
 }
 
-.admin-product-actions a {
-  margin-right: 10px;
-  text-decoration: none;
+/* Pink filled button */
+.btn-primary {
+  background: var(--pink) !important;
+  border-color: var(--pink) !important;
+  color: white;
+}
+.btn-primary:hover {
+  background: #ff3a8a !important;
 }
 
-.admin-product-actions button {
-  cursor: pointer;
-  background: transparent;
-  border: none;
-  font-size: 16px;
+/* Gold outline button */
+.btn-outline-secondary {
+  border: 2px solid var(--gold);
+  color: var(--gold);
+}
+.btn-outline-secondary:hover {
+  background: var(--gold);
+  color: white;
+}
+
+/* Pink outline button — export buttons */
+.btn-outline-dark {
+  border: 2px solid var(--pink);
+  color: var(--pink);
+}
+.btn-outline-dark:hover {
+  background: var(--pink);
+  color: white;
+}
+
+/* Toolbar spacing */
+.toolbar-section {
+  gap: 12px;
+}
+
+/* --- TABLE CONTAINER --- */
+.responsive-table {
+  border: 2px solid var(--border-color);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bg-table) !important;
+}
+
+/* Full override to remove Bootstrap gray */
+table.admin-table {
+  background: var(--bg-table) !important;
+}
+
+/* table header */
+.admin-table thead th {
+  background: var(--gold) !important;
+  color: white !important;
+  font-weight: 700;
+  border: none !important;
+  vertical-align: middle;
+  padding: 12px 10px;
+}
+
+/* table body cells */
+.admin-table tbody td {
+  padding: 12px 10px;
+  border-top: 1px solid rgba(255, 94, 162, 0.12) !important;
+  vertical-align: middle;
+  color: var(--text) !important;
+  background: var(--bg-table) !important;
+}
+
+/* product image */
+.product-img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--pink);
+}
+
+/* row hover */
+.admin-table tbody tr:hover {
+  background: rgba(255, 94, 162, 0.04) !important;
+}
+
+/* low stock row */
+.low-stock-row {
+  background: rgba(255, 94, 162, 0.12) !important;
+  font-weight: 600;
+  color: #9a0037 !important;
+}
+
+/* small text (ID) */
+.table-id {
+  font-size: 12px;
+  color: var(--muted) !important;
+  word-break: break-all;
+}
+
+/* pagination */
+.card-footer {
+  background: transparent !important;
+  border-top: none !important;
+}
+
+/* pagination buttons */
+.btn-outline-primary {
+  border: 1px solid var(--gold);
+  color: var(--gold);
+}
+.btn-outline-primary:disabled {
+  opacity: 0.5;
+}
+
+/* --- MOBILE MODE (stacked table cards) --- */
+@media (max-width: 768px) {
+  .admin-products-page {
+    padding: 10px;
+  }
+
+  .toolbar-section .d-flex {
+    flex-direction: column !important;
+    align-items: stretch;
+  }
+
+  .input-group,
+  .form-select,
+  .btn,
+  .dropdown,
+  .dropdown-toggle {
+    width: 100% !important;
+  }
+
+  .toolbar-card .card-body {
+    display: grid;
+    gap: 10px;
+  }
+
+  /* stacked table */
+  .responsive-table {
+    border: none !important;
+    background: transparent !important;
+  }
+
+  .responsive-table table,
+  .responsive-table thead,
+  .responsive-table tbody,
+  .responsive-table th,
+  .responsive-table td,
+  .responsive-table tr {
+    display: block;
+    width: 100%;
+  }
+
+  .responsive-table thead {
+    display: none !important;
+  }
+
+  .responsive-table tr {
+    margin-bottom: 14px;
+    background: var(--pink-100) !important;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--pink) !important;
+    box-shadow: 0 6px 18px rgba(255, 94, 162, 0.08);
+  }
+
+  .responsive-table td {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 6px;
+    border: none !important;
+    color: var(--text) !important;
+  }
+
+  .responsive-table td::before {
+    content: attr(data-label);
+    font-weight: 700;
+    color: var(--pink);
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+
+  .product-img {
+    width: 80px;
+    height: 80px;
+    margin-right: 12px;
+  }
+
+  /* mobile actions */
+  .responsive-table td[data-label="Actions"] {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .card-footer {
+    flex-direction: column !important;
+    gap: 10px;
+    align-items: center !important;
+    text-align: center;
+  }
+}
+
+/* very small phones */
+@media (max-width: 420px) {
+  .product-img {
+    width: 70px;
+    height: 70px;
+  }
+  .admin-table td,
+  .admin-table th {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .btn {
+    font-size: 13px;
+    padding: 6px 10px;
+  }
+}
+/* FORCE REMOVE ALL GRAY BACKGROUNDS */
+body,
+html {
+  background: var(--bg-main) !important;
+}
+
+.container,
+.container-fluid,
+.row,
+.col,
+.card,
+.table-responsive {
+  background: transparent !important;
 }

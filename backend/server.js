@@ -42,6 +42,15 @@ app.use("/api/sales", salesRoutes);
 
 import stockRoutes from "./routes/stockRoutes.js";
 
+import supplierRoutes from "./routes/supplierRoutes.js";
+
+
+app.use("/api/inventory", inventoryRoutes);
+
+
+
+
+app.use("/api/suppliers", supplierRoutes);
 
 
 // ✅ Added this

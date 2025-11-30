@@ -2,7 +2,7 @@ import Sale from "../models/SalesModel.js";
 import Product from "../models/productModel.js";
 
 // --------------------------------------------------
-// CREATE SALE (fixed to match your frontend structure)
+// CREATE SALE
 // --------------------------------------------------
 export const createSale = async (req, res) => {
   try {
@@ -15,8 +15,8 @@ export const createSale = async (req, res) => {
     let totalProfit = 0;
 
     for (const item of items) {
-      const productId = item.productId || item._id; // FIX
-      const sellingPrice = item.sellingPrice || item.price || 0; // FIX
+      const productId = item.productId || item._id;
+      const sellingPrice = item.sellingPrice || item.price || 0;
 
       const product = await Product.findById(productId);
 
@@ -33,7 +33,6 @@ export const createSale = async (req, res) => {
       }
 
       const cost = product.costPrice || 0;
-
       totalProfit += (sellingPrice - cost) * item.quantity;
 
       // Deduct stock
@@ -46,6 +45,7 @@ export const createSale = async (req, res) => {
       totalAmount,
       totalProfit,
       refunded: false,
+      createdBy: req.user._id, // REQUIRED FOR USER HISTORY
       createdAt: new Date(),
     });
 
@@ -57,11 +57,14 @@ export const createSale = async (req, res) => {
 };
 
 // --------------------------------------------------
-// GET SALES
+// ADMIN: GET ALL SALES
 // --------------------------------------------------
 export const getSales = async (req, res) => {
   try {
-    const sales = await Sale.find().sort({ createdAt: -1 });
+    const sales = await Sale.find()
+      .populate("createdBy", "name email")
+      .sort({ createdAt: -1 });
+
     res.json(sales);
   } catch (error) {
     res.status(500).json({ message: "Server error" });
@@ -69,21 +72,43 @@ export const getSales = async (req, res) => {
 };
 
 // --------------------------------------------------
-// SALES HISTORY
+// ADMIN: SALES HISTORY
 // --------------------------------------------------
 export const getSalesHistory = async (req, res) => {
   try {
-    const sales = await Sale.find().sort({ createdAt: -1 });
+    const sales = await Sale.find()
+      .populate("createdBy", "name email")
+      .sort({ createdAt: -1 });
+
     res.json({ success: true, sales });
   } catch (error) {
-    res
-      .status(500)
-      .json({ success: false, message: "Failed to fetch sales history" });
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch sales history",
+    });
   }
 };
 
 // --------------------------------------------------
-// DAILY SALES SUMMARY (🔥 REQUIRED FOR CHART)
+// USER: GET MY OWN SALES
+// --------------------------------------------------
+export const getUserSales = async (req, res) => {
+  try {
+    const sales = await Sale.find({ createdBy: req.user._id }).sort({
+      createdAt: -1,
+    });
+
+    res.json({ success: true, sales });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to load user sales",
+    });
+  }
+};
+
+// --------------------------------------------------
+// DAILY SALES SUMMARY (for charts)
 // --------------------------------------------------
 export const getDailySalesSummary = async (req, res) => {
   try {
@@ -126,7 +151,7 @@ export const refundSale = async (req, res) => {
       return res.status(400).json({ message: "Sale already refunded" });
 
     for (const item of sale.items) {
-      const productId = item.productId || item._id; // FIX
+      const productId = item.productId || item._id;
       await Product.findByIdAndUpdate(productId, {
         $inc: { stock: item.quantity },
       });
@@ -142,7 +167,7 @@ export const refundSale = async (req, res) => {
 };
 
 // --------------------------------------------------
-// SALES STATS (Total revenue, profit, count)
+// ADMIN: STATS
 // --------------------------------------------------
 export const getSalesStats = async (req, res) => {
   try {

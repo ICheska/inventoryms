@@ -15,7 +15,7 @@ export default function InventoryLogs() {
         const res = await axios.get("/api/inventory/logs", {
           headers: { Authorization: `Bearer ${token}` },
         });
-        setLogs(res.data);
+        setLogs(res.data.logs || []);
       } catch (err) {
         console.error(err);
         alert("Failed to load inventory logs");

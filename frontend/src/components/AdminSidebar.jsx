@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import "./AdminSidebar.css";
 
+
 import {
   Menu,
   X,
@@ -12,6 +13,7 @@ import {
   Receipt,
   BarChart3,
   LogOut,
+  Repeat
 } from "lucide-react";
 
 export default function AdminSidebar() {
@@ -44,7 +46,9 @@ export default function AdminSidebar() {
   };
 
   return (
+
     <>
+
       {/* HAMBURGER BUTTON */}
       <div className="admin-top-controls">
         <button
@@ -54,6 +58,8 @@ export default function AdminSidebar() {
           {collapsed ? <Menu size={26} /> : <X size={26} />}
         </button>
       </div>
+
+
 
       {/* SIDEBAR */}
       <aside className={`admin-sidebar ${collapsed ? "collapsed" : ""}`}>
@@ -65,6 +71,14 @@ export default function AdminSidebar() {
 
         {/* MENU */}
         <ul className="admin-sidebar-menu">
+
+         <li>
+          <Link to="/profile">
+            <i className="icon-user"></i>  My Profile
+          </Link>
+        </li>
+
+
           <li>
             <Link to="/admin/dashboard" className="admin-menu-item">
               <LayoutDashboard size={20} />
@@ -106,7 +120,20 @@ export default function AdminSidebar() {
               <span>Sales History</span>
             </Link>
           </li>
+
+          <li>
+            <Link className="menu-item" to="/admin/inventory">
+              <Repeat size={20} />
+              <span>Stock Movements</span>
+            </Link>
+          </li>
+
+          <Link to="/admin/suppliers">Suppliers</Link>
+
         </ul>
+
+ 
+
 
         {/* LOGOUT */}
         <button className="logout-btn" onClick={handleLogout}>

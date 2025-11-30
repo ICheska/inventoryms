@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import "./StockIn.css";
+import "../admin/StockIn.css";
+
 
 export default function StockIn() {
   const [products, setProducts] = useState([]);
@@ -36,7 +37,7 @@ export default function StockIn() {
         );
 
         setProducts(productData.products || []);
-        setSuppliers(supplierData.suppliers || []);
+        setSuppliers(supplierData.products || []);
       } catch (err) {
         console.error("Load error:", err);
       }

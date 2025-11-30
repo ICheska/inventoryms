@@ -73,6 +73,7 @@ export default function SalesHistory() {
               <th style={thStyle}>Company</th>
               <th style={thStyle}>Items</th>
               <th style={thStyle}>Total (₱)</th>
+              <th style={thStyle}>CreatedBy</th>
               <th style={thStyle}>Action</th>
             </tr>
           </thead>
@@ -99,6 +100,11 @@ export default function SalesHistory() {
                 </td>
 
                 <td style={tdStyle}>₱{sale.totalAmount}</td>
+
+               {/* CREATED BY HERE */}
+               <td style={tdStyle}>
+  {sale.createdBy?.name} {sale.createdBy?.role}
+</td>
 
                 <td style={tdStyle}>
                   <button

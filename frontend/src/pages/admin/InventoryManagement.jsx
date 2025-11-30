@@ -1,14 +1,15 @@
 import { useState } from "react";
-import StockIn from "./StockIn";
-import StockOut from "./StockOut";
-import InventoryLogs from "./InventoryLogs";
+import StockIn from "../admin/StockIn";
+import StockOut from "../admin/StockOut";
+import InventoryLogs from "../admin/InventoryLogs";
+
 
 export default function InventoryManagement() {
   const [tab, setTab] = useState("stockin");
 
   return (
     <div>
-      <h1>Inventory Management</h1>
+      <h1>Stock Movements</h1>
 
       <div>
         <button onClick={() => setTab("stockin")}>Stock In</button>

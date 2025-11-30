@@ -25,7 +25,7 @@ import ManageAccounts from "./pages/admin/ManageAccounts";
 import UserDashboard from "./pages/user/UserDashboard";
 import UserProducts from "./pages/user/UserProducts";
 import AddStock from "./pages/user/AddStock";
-import InventoryManagement from "./pages/user/InventoryManagement";
+
 import StockReceived from "./pages/user/StockReceived";
 import Reports from "./pages/user/Reports";
 
@@ -47,8 +47,22 @@ import CreateSales from "./pages/admin/CreateSales";
 //SALES HISTORY
 import SalesHistory from "./pages/admin/SalesHistory";
 
+import UserSalesHistory from "./pages/user/UserSalesHistory";
+
 //stockmovements
 import UserStockMovements from "./pages/user/UserStockMovements";
+
+import Profile from "./pages/Profile";
+
+import UserCreateSales from "./pages/user/UserCreateSales";
+
+import InventoryManagement from "./pages/admin/InventoryManagement";
+
+import Suppliers from "./pages/admin/AdminSuppliers";
+
+
+
+
 
 
 
@@ -86,6 +100,7 @@ function AppContent() {
 
 
       {!hideUI && role === "Admin" && ( <AdminSidebar onToggle={setAdminSidebarOpen} /> ) }
+      
 
 
       {!hideUI && role === "User" && <UserSidebar onToggle={setUserSidebarOpen}/>}
@@ -123,15 +138,11 @@ function AppContent() {
           <Route path="/admin/edit/:id" element={<EditProduct />} />
           <Route path="/admin/accounts" element={<ManageAccounts />} />
 
-          {/* Admin Sales */}
-       {/*}   <Route path="/admin/sales/create" element={<CreateSales />} />
-          <Route path="/admin/sales/history" element={<SalesHistory />} />
-*/}
           {/* User routes */}
           <Route path="/user-dashboard" element={<UserDashboard />} />
           <Route path="/user/products" element={<UserProducts />} />
           <Route path="/user/addstock/:id" element={<AddStock />} />
-          <Route path="/user/inventory" element={<InventoryManagement />} />
+          <Route path="/admin/inventory" element={<InventoryManagement />} />
           <Route path="/user/stock-received" element={<StockReceived />} />
           <Route path="/reports" element={<Reports />} />
 
@@ -143,7 +154,23 @@ function AppContent() {
 
      <Route path="/user/stock-movements" element={<UserStockMovements />} />
 
+
+<Route path="/profile" element={<Profile />} />
+
+ <Route path="/user/create-sales" element={<UserCreateSales />} />
+<Route
+  path="/user/sales/history"
+  element={<UserSalesHistory />}
+/>
+<Route path="/admin/inventory-management" element={<InventoryManagement />} />
+
+
+
+<Route path="/admin/suppliers" element={<Suppliers />} />
+
+
         </Routes>
+
       </div>
     </div>
     

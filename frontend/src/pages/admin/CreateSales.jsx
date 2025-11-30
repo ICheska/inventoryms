@@ -130,7 +130,7 @@ export default function CreateSales() {
 
   return (
     <div className="admin-container">
-      <AdminSidebar />
+     
       <div className="admin-content">
         <h1>Create Sales</h1>
 

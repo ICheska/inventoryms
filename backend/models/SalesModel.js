@@ -19,6 +19,18 @@ const salesSchema = new mongoose.Schema(
     
     totalAmount: Number,
     totalProfit: Number,
+
+     createdBy: {                          // <<<<<< ADD HERE
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+
+    refunded: {
+      type: Boolean,
+      default: false,
+    },
+    
     refunded: {
       type: Boolean,
       default: false,

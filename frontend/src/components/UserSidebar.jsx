@@ -3,6 +3,18 @@ import React, { useState, useEffect } from "react";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "../components/sidebar.css";
 
+// ICONS
+import {
+  LayoutDashboard,
+  Package,
+  BarChart,
+  ArrowDownCircle,
+  Repeat,
+  ShoppingCart,
+  User,
+  LogOut
+} from "lucide-react";
+
 export default function UserSidebar() {
   const [isOpen, setIsOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(
@@ -12,22 +24,17 @@ export default function UserSidebar() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Close sidebar when route changes (mobile)
+  // Close sidebar on route change (mobile)
   useEffect(() => {
-    if (window.innerWidth <= 768) {
-      setIsOpen(false);
-    }
+    if (window.innerWidth <= 768) setIsOpen(false);
   }, [location.pathname]);
 
-  // Dark mode toggle
+  // Apply dark mode
   useEffect(() => {
-    if (darkMode) document.body.classList.add("dark-mode");
-    else document.body.classList.remove("dark-mode");
-
+    document.body.classList.toggle("dark-mode", darkMode);
     localStorage.setItem("darkMode", darkMode);
   }, [darkMode]);
 
-  // Desktop expand / collapse logic
   const sidebarClass =
     window.innerWidth > 768
       ? isOpen
@@ -35,18 +42,15 @@ export default function UserSidebar() {
         : "user-sidebar"
       : `user-sidebar ${isOpen ? "mobile-open" : ""}`;
 
-  // LOGOUT HANDLER
   const handleLogout = () => {
-    const confirmLogout = window.confirm("Are you sure you want to log out?");
-    if (!confirmLogout) return;
-
+    if (!window.confirm("Are you sure you want to log out?")) return;
     localStorage.removeItem("userInfo");
     navigate("/login");
   };
 
   return (
     <>
-      {/* TOP NAV */}
+      {/* TOP NAV (Mobile) */}
       <div className="user-topnav">
         <button className="user-hamburger" onClick={() => setIsOpen(!isOpen)}>
           <i className={`bi ${isOpen ? "bi-x-lg" : "bi-list"}`}></i>
@@ -56,64 +60,82 @@ export default function UserSidebar() {
       </div>
 
       {/* SIDEBAR */}
-      <div className={sidebarClass}>
+      <aside className={sidebarClass}>
         <div className="sidebar-logo">
-          <i className="bi bi-person-circle"></i>
-          <span className="logo-text">User Panel</span>
+          <User size={30} />
+          <span className="logo-text">Cashier</span>
         </div>
 
         <ul className="sidebar-links">
           <li>
             <Link className="menu-item" to="/user-dashboard">
-              <i className="bi bi-speedometer2"></i>
+              <LayoutDashboard size={20} />
               <span>Dashboard</span>
             </Link>
           </li>
 
           <li>
             <Link className="menu-item" to="/user/products">
-              <i className="bi bi-box-seam"></i>
-              <span>Product Management</span>
+              <Package size={20} />
+              <span>Products</span>
             </Link>
           </li>
 
-          <li>
+        {/*}  <li>
             <Link className="menu-item" to="/user/inventory">
-              <i className="bi bi-graph-up-arrow"></i>
+              <BarChart size={20} />
               <span>Inventory</span>
             </Link>
           </li>
-
+*/}
           <li>
             <Link className="menu-item" to="/user/stock-received">
-              <i className="bi bi-arrow-down-circle"></i>
+              <ArrowDownCircle size={20} />
               <span>Stock Received</span>
+            </Link>
+          </li>
+
+          <li>
+            <Link className="menu-item" to="/user/stock-movements">
+              <Repeat size={20} />
+              <span>Stock Movements</span>
+            </Link>
+          </li>
+
+          <li>
+            <Link className="menu-item" to="/user/create-sales">
+              <ShoppingCart size={20} />
+              <span>Create Sales</span>
+            </Link>
+          </li>
+
+            <li>
+            <Link className="menu-item" to="/user/sales/history">
+              <ShoppingCart size={20} />
+              <span>Sales History</span>
             </Link>
           </li>
         </ul>
 
         {/* DARK MODE */}
         <div className="darkmode-section">
-          <div className="toggle-label">
-            <span>{isOpen && window.innerWidth > 768 ? "Dark Mode" : ""}</span>
-
-            <label className="switch">
-              <input
-                type="checkbox"
-                checked={darkMode}
-                onChange={() => setDarkMode(!darkMode)}
-              />
-              <span className="slider"></span>
-            </label>
-          </div>
+          <span>{isOpen && window.innerWidth > 768 ? "Dark Mode" : ""}</span>
+          <label className="switch">
+            <input
+              type="checkbox"
+              checked={darkMode}
+              onChange={() => setDarkMode(!darkMode)}
+            />
+            <span className="slider"></span>
+          </label>
         </div>
 
-        {/* LOGOUT BUTTON */}
+        {/* LOGOUT */}
         <button className="logout-btn" onClick={handleLogout}>
-          <i className="bi bi-box-arrow-right"></i>
+          <LogOut size={20} />
           <span>Logout</span>
         </button>
-      </div>
+      </aside>
     </>
   );
 }
