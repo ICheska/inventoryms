@@ -1,39 +1,63 @@
+/* ManageAccounts.css */
+
+/* Desktop Tweaks */
 .manage-container {
-  padding: 20px;
+  max-width: 1200px;
 }
 
-.manage-container h2 {
-  margin-bottom: 20px;
+.table {
+  background-color: #fff;
+  border-radius: 8px;
+  overflow: hidden; /* Ensures rounded corners on the table */
 }
 
-.manage-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 20px;
-}
+/* === MOBILE RESPONSIVE STYLES === */
+@media screen and (max-width: 768px) {
+  /* Hide the table header on mobile */
+  .table thead {
+    display: none;
+  }
 
-.manage-table th,
-.manage-table td {
-  border: 1px solid #ccc;
-  padding: 8px;
-  text-align: left;
-}
+  /* Make rows behave like cards */
+  .table tbody tr {
+    display: block;
+    margin-bottom: 1rem;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    background-color: #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  }
 
-.manage-table th {
-  background: #f5f5f5;
-  font-weight: bold;
-}
+  /* Make cells behave like block elements */
+  .table tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #f0f0f0;
+    text-align: right;
+  }
 
-.delete-btn {
-  background-color: #ff4d4f;
-  color: white;
-  border: none;
-  padding: 6px 12px;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: 0.2s ease;
-}
+  /* Remove border from the last cell in the card */
+  .table tbody td:last-child {
+    border-bottom: none;
+  }
 
-.delete-btn:hover {
-  background-color: #e04445;
+  /* Use the 'data-label' attribute we added in React 
+     to create the label on the left side 
+  */
+  .table tbody td::before {
+    content: attr(data-label);
+    font-weight: bold;
+    color: #6c757d;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    margin-right: 1rem;
+    text-align: left;
+  }
+
+  /* Align the delete button container */
+  .table tbody td[data-label="Actions"] {
+    justify-content: flex-end;
+  }
 }

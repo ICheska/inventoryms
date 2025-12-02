@@ -1,255 +1,248 @@
-/* =========================================
-   USER SIDEBAR — CLICK ONLY VERSION
-========================================= */
+/* sidebar.css (User Sidebar Only) */
 
-/* Light theme */
-:root {
-  --bg: #ffffff;
+/* =========================================
+   SCOPED VARIABLES
+   (Applied only inside .user-sidebar to prevent conflicts)
+========================================= */
+.user-sidebar {
   --sidebar-bg: #f8f5f6;
-  --text: #2b2b2b;
-  --muted: #9b7b86;
-  --body-bg: #ffffff;
+  --sidebar-text: #2b2b2b;
+  --hover-bg: rgba(219, 39, 119, 0.08);
+  --border-light: rgba(0, 0, 0, 0.05);
+  --active-color: #db2777;
 }
 
-/* Dark theme */
-.dark-mode {
-  --bg: #0f0f0f;
-  --sidebar-bg: #0b0b0b;
-  --text: #f2f2f2;
-  --muted: #a3a3a3;
-  --body-bg: #0f0f0f;
-}
-
-body {
-  background: var(--body-bg);
-  transition: 0.3s ease;
+body.dark-mode .user-sidebar {
+  --sidebar-bg: #1e1e1e;
+  --sidebar-text: #e0e0e0;
+  --hover-bg: rgba(255, 255, 255, 0.1);
+  --border-light: rgba(255, 255, 255, 0.15);
+  --active-color: #fce7f3;
 }
 
 /* =========================================
-   TOP NAV
+   SIDEBAR CONTAINER
 ========================================= */
-.user-topnav {
+.user-sidebar {
   position: fixed;
   top: 0;
   left: 0;
-  height: 60px;
-  width: 100%;
+  height: 100vh;
   background: var(--sidebar-bg);
+  padding: 20px;
+  box-shadow: 4px 0 15px rgba(0, 0, 0, 0.05);
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 16px;
-  z-index: 2000;
+  flex-direction: column;
+  border-right: 1px solid var(--border-light);
+  z-index: 1040;
+  color: var(--sidebar-text);
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  /* Expanded Width */
+  width: 260px;
 }
 
-.user-topbrand {
-  font-weight: 700;
-  color: var(--text);
+/* COLLAPSED STATE (Desktop & Mobile) */
+.user-sidebar.collapsed {
+  width: 80px !important;
+  padding: 20px 10px;
 }
 
-.user-hamburger {
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: 26px;
-  color: var(--text);
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
+/* Hide text when collapsed */
+.user-sidebar.collapsed .user-logo-text,
+.user-sidebar.collapsed .user-menu-item span,
+.user-sidebar.collapsed .user-logout-btn span,
+.user-sidebar.collapsed .user-darkmode-text {
+  display: none;
+}
+
+/* Center icons when collapsed */
+.user-sidebar.collapsed .user-menu-item,
+.user-sidebar.collapsed .user-logout-btn,
+.user-sidebar.collapsed .user-sidebar-header,
+.user-sidebar.collapsed .user-darkmode-section {
   justify-content: center;
 }
 
 /* =========================================
-   SIDEBAR
+   MOBILE RESPONSIVENESS
 ========================================= */
-.user-sidebar {
-  position: fixed;
-  top: 60px;
-  left: 0;
-  height: calc(100vh - 60px);
-  background: var(--sidebar-bg);
-  color: var(--text);
-  width: 72px; /* collapsed */
-  overflow: hidden;
-  transition: width 0.25s ease, transform 0.25s ease;
-  border-right: 1px solid rgba(0, 0, 0, 0.06);
-  z-index: 1500;
-}
-
-/* EXPANDED ONLY BY CLICK */
-.user-sidebar.expanded {
-  width: 250px;
-}
-
-/* Hide text when collapsed */
-.user-sidebar:not(.expanded) .logo-text,
-.user-sidebar:not(.expanded) .sidebar-links span {
-  display: none;
+@media screen and (max-width: 768px) {
+  /* Expand to full width on mobile when open */
+  .user-sidebar:not(.collapsed) {
+    width: 100%;
+  }
 }
 
 /* =========================================
-   LINKS
+   HEADER & TOGGLE
 ========================================= */
-.sidebar-logo {
+.user-sidebar-header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 16px;
+  gap: 15px;
+  margin-bottom: 30px;
+  height: 40px;
+  white-space: nowrap;
+  margin-top: 10px;
+}
+
+.user-logo-text {
+  font-size: 20px;
   font-weight: 700;
-  font-size: 18px;
+  color: var(--active-color);
+  letter-spacing: -0.5px;
 }
 
-.sidebar-links {
-  list-style: none;
-  padding: 0;
-  margin: 8px 0;
-}
-
-.sidebar-links li {
-  margin: 6px 8px;
-}
-
-.sidebar-links a {
+.user-toggle-btn {
+  background: transparent;
+  border: 1px solid var(--border-light);
+  color: var(--sidebar-text);
+  cursor: pointer;
+  padding: 5px;
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  color: var(--text);
-  text-decoration: none;
-  border-radius: 8px;
-  font-weight: 600;
+  justify-content: center;
+  transition: all 0.2s;
 }
 
-.sidebar-links a:hover {
-  background: rgba(0, 0, 0, 0.06);
-}
-
-.sidebar-links i {
-  font-size: 18px;
-  color: var(--muted);
+.user-toggle-btn:hover {
+  background: var(--hover-bg);
+  color: var(--active-color);
 }
 
 /* =========================================
-   DARK MODE TOGGLE INSIDE SIDEBAR
+   MENU LINKS
 ========================================= */
-.darkmode-section {
-  margin-top: auto;
-  padding: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
+.user-sidebar-menu {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.toggle-label {
+.user-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: var(--sidebar-text);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.user-menu-item:hover,
+.user-menu-item.active {
+  background: var(--hover-bg);
+  transform: translateX(3px);
+  color: var(--active-color);
+}
+
+/* =========================================
+   LOGOUT BUTTON
+========================================= */
+.user-logout-btn {
+  margin-top: 15px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #ef4444;
+  background: none;
+  border: none;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 12px;
+  width: 100%;
+  transition: background 0.2s;
+}
+
+.user-logout-btn:hover {
+  background: rgba(239, 68, 68, 0.1);
+}
+
+/* =========================================
+   DARK MODE SECTION
+========================================= */
+.user-darkmode-section {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-light);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: var(--text);
-  font-size: 15px;
+  overflow: hidden;
 }
 
-/* Toggle Switch */
-.switch {
+.user-darkmode-text {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Switch */
+.user-switch {
   position: relative;
-  width: 45px;
-  height: 22px;
+  width: 40px;
+  height: 20px;
+  flex-shrink: 0;
 }
 
-.switch input {
+.user-switch input {
   opacity: 0;
   width: 0;
 }
 
-.slider {
+.user-slider {
   position: absolute;
-  inset: 0;
   cursor: pointer;
-  background: #888;
-  border-radius: 20px;
-  transition: 0.3s;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  border-radius: 34px;
+  transition: 0.4s;
 }
 
-.slider:before {
-  content: "";
+.user-slider:before {
   position: absolute;
-  width: 16px;
-  height: 16px;
+  content: "";
+  height: 14px;
+  width: 14px;
   left: 3px;
-  top: 3px;
-  background: white;
+  bottom: 3px;
+  background-color: white;
   border-radius: 50%;
-  transition: 0.3s;
+  transition: 0.4s;
 }
 
-input:checked + .slider {
-  background: #4f7ee7;
+input:checked + .user-slider {
+  background-color: var(--active-color);
 }
 
-input:checked + .slider:before {
-  transform: translateX(22px);
+input:checked + .user-slider:before {
+  transform: translateX(20px);
 }
 
 /* =========================================
-   MOBILE (Slide-in)
+   PRINT HIDE
 ========================================= */
-@media (max-width: 768px) {
+@media print {
   .user-sidebar {
-    transform: translateX(-100%);
-    width: 250px !important;
-  }
-
-  .user-sidebar.mobile-open {
-    transform: translateX(0);
-  }
-
-  /* No hover behavior on mobile */
-  .user-sidebar:hover {
-    width: 250px;
+    display: none !important;
   }
 }
-/* FIX: On mobile, always show the text inside the sidebar */
-@media (max-width: 768px) {
-  .user-sidebar,
-  .user-sidebar.mobile-open {
-    width: 250px !important;
-  }
-
-  /* Always show link text on mobile */
-  .user-sidebar .sidebar-links span,
-  .user-sidebar .logo-text {
-    display: inline !important;
-  }
-
-  /* Disable hover expand on mobile */
-  .user-sidebar.collapsed:hover {
-    width: 250px !important;
-  }
-}
-
-
-.logout-btn {
-  width: 100%;
-  padding: 12px 18px;
-  background: none;
-  border: none;
-  color: var(--text);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 16px;
-  font-weight: 600;
-  text-align: left;
-  border-radius: 8px;
-  margin-top: 10px;
-}
-
-.logout-btn:hover {
-  background: rgba(255, 0, 0, 0.15);
-  color: #e74c3c;
-}
-
-.logout-btn i {
-  font-size: 18px;
-  color: var(--muted);
-}
-

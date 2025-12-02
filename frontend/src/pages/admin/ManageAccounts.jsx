@@ -29,6 +29,7 @@ export default function ManageAccounts() {
       return;
     }
     fetchUsers();
+    // eslint-disable-next-line
   }, []);
 
   const handleDelete = async (id) => {
@@ -44,41 +45,62 @@ export default function ManageAccounts() {
     }
   };
 
-  if (loading) return <p>Loading users...</p>;
-  if (error) return <p>{error}</p>;
-
   return (
-    <div className="manage-container">
-      <h2>Manage Accounts</h2>
+    <div className="container mt-5">
+      <div className="d-flex justify-content-between align-items-center mb-4">
+        <h2 className="mb-0">Manage Accounts</h2>
+        <span className="badge bg-primary">Total Users: {users.length}</span>
+      </div>
 
-      {users.length === 0 ? (
-        <p>No users found.</p>
-      ) : (
-        <table className="manage-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Role</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
+      {loading && <div className="alert alert-info">Loading users...</div>}
 
-          <tbody>
-            {users.map((u) => (
-              <tr key={u._id}>
-                <td>{u.name}</td>
-                <td>{u.email}</td>
-                <td>{u.role}</td>
-                <td>
-                  <button className="delete-btn" onClick={() => handleDelete(u._id)}>
-                    Delete
-                  </button>
-                </td>
+      {error && <div className="alert alert-danger">{error}</div>}
+
+      {!loading && !error && users.length === 0 && (
+        <div className="alert alert-warning">No users found.</div>
+      )}
+
+      {!loading && !error && users.length > 0 && (
+        <div className="table-responsive-wrapper">
+          <table className="table table-hover table-striped shadow-sm">
+            <thead className="table-dark">
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th className="text-end">Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+
+            <tbody>
+              {users.map((u) => (
+                <tr key={u._id}>
+                  <td data-label="Name">
+                    <div className="fw-bold">{u.name}</div>
+                  </td>
+                  <td data-label="Email">{u.email}</td>
+                  <td data-label="Role">
+                    <span
+                      className={`badge ${
+                        u.role === "Admin" ? "bg-success" : "bg-secondary"
+                      }`}
+                    >
+                      {u.role}
+                    </span>
+                  </td>
+                  <td data-label="Actions" className="text-md-end">
+                    <button
+                      className="btn btn-danger btn-sm"
+                      onClick={() => handleDelete(u._id)}
+                    >
+                      <i className="bi bi-trash"></i> Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

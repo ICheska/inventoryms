@@ -3,80 +3,123 @@
 ========================================= */
 :root {
   --sidebar-bg: #ffffff;
-  --sidebar-text: #111;
+  --sidebar-text: #333;
   --body-bg: #f7f7f7;
-  --border-light: rgba(0, 0, 0, 0.15);
+  --hover-bg: rgba(0, 0, 0, 0.05);
+  --border-light: rgba(0, 0, 0, 0.1);
+  --active-color: #4f7ee7;
 }
 
 .dark-mode {
-  --sidebar-bg: #181818;
-  --sidebar-text: #f5f5f5;
-  --body-bg: #0f0f0f;
-  --border-light: rgba(255, 255, 255, 0.2);
+  --sidebar-bg: #1e1e1e;
+  --sidebar-text: #e0e0e0;
+  --body-bg: #121212;
+  --hover-bg: rgba(255, 255, 255, 0.1);
+  --border-light: rgba(255, 255, 255, 0.15);
 }
 
 body {
   background: var(--body-bg);
-  transition: 0.25s ease;
+  transition: background 0.25s ease, color 0.25s ease;
+  margin: 0;
 }
 
 /* =========================================
-   SIDEBAR
+   SIDEBAR CONTAINER
 ========================================= */
 .admin-sidebar {
   position: fixed;
   top: 0;
   left: 0;
-  width: 250px;
   height: 100vh;
   background: var(--sidebar-bg);
-  padding: 18px;
-  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.2);
-  transition: width 0.25s ease;
+  padding: 20px;
+  box-shadow: 4px 0 15px rgba(0, 0, 0, 0.05);
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   flex-direction: column;
-  z-index: 900;
+
+  /* UPDATED: Z-Index 1040 puts it ABOVE Navbar (1030) but BELOW Modals (1055) */
+  z-index: 1040;
+
   color: var(--sidebar-text);
+  box-sizing: border-box;
+  overflow-x: hidden;
+
+  /* UPDATED: Allows scrolling if menu is very long */
+  overflow-y: auto;
+
+  /* DEFAULT (EXPANDED DESKTOP) */
+  width: 260px;
 }
 
+/* UNIFIED COLLAPSED STATE (Mobile & Desktop) */
 .admin-sidebar.collapsed {
-  width: 75px;
+  width: 80px;
+  padding: 20px 10px;
 }
 
-.admin-sidebar.collapsed .admin-sidebar-logo span,
+/* Hide labels when collapsed */
+.admin-sidebar.collapsed .logo-text,
 .admin-sidebar.collapsed .admin-menu-item span,
 .admin-sidebar.collapsed .logout-btn span,
-.admin-sidebar.collapsed .darkmode-text {
+.admin-sidebar.collapsed .admin-darkmode-section .darkmode-text {
   display: none;
 }
 
-/* =========================================
-   HAMBURGER
-========================================= */
-.admin-top-controls {
-  position: fixed;
-  top: 12px;
-  left: 15px;
-  z-index: 9999;
+/* Center icons when collapsed */
+.admin-sidebar.collapsed .admin-menu-item,
+.admin-sidebar.collapsed .logout-btn,
+.admin-sidebar.collapsed .sidebar-header,
+.admin-sidebar.collapsed .admin-darkmode-section {
+  justify-content: center;
 }
 
-.admin-hamburger {
-  background: none;
+/* =========================================
+   MOBILE RESPONSIVENESS TWEAKS
+========================================= */
+@media screen and (max-width: 768px) {
+  /* On Mobile Expanded: Full Width */
+  .admin-sidebar:not(.collapsed) {
+    width: 100%;
+  }
+}
+
+/* =========================================
+   HEADER & TOGGLE BUTTON
+========================================= */
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 30px;
+  height: 40px;
+  white-space: nowrap;
+  margin-top: 10px;
+}
+
+.logo-text {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--active-color);
+}
+
+.sidebar-toggle-btn {
+  background: transparent;
   border: none;
   cursor: pointer;
   color: var(--sidebar-text);
-}
-
-/* =========================================
-   LOGO
-========================================= */
-.admin-sidebar-logo {
+  padding: 5px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 18px;
-  font-weight: 700;
-  margin-bottom: 25px;
+  justify-content: center;
+  border-radius: 5px;
+  transition: background 0.2s;
+  min-width: 40px;
+}
+
+.sidebar-toggle-btn:hover {
+  background: var(--hover-bg);
 }
 
 /* =========================================
@@ -86,101 +129,136 @@ body {
   padding: 0;
   margin: 0;
   list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .admin-menu-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
-  border-radius: 10px;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
   color: var(--sidebar-text);
   text-decoration: none;
-  transition: background 0.25s ease;
+  font-size: 15px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  white-space: nowrap;
 }
 
 .admin-menu-item:hover {
-  background: rgba(0, 0, 0, 0.07);
+  background: var(--hover-bg);
+  transform: translateX(3px);
+  color: var(--active-color);
 }
 
-.dark-mode .admin-menu-item:hover {
-  background: rgba(255, 255, 255, 0.12);
+.admin-menu-item svg {
+  min-width: 20px;
 }
 
 /* =========================================
    LOGOUT BUTTON
 ========================================= */
 .logout-btn {
-  margin-top: 10px;
-  padding: 12px;
+  margin-top: 15px;
+  padding: 12px 14px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  color: #d00000;
+  gap: 14px;
+  color: #ef4444;
   background: none;
   border: none;
   font-size: 15px;
+  font-weight: 500;
   cursor: pointer;
-  border-radius: 10px;
+  border-radius: 12px;
+  width: 100%;
+  transition: background 0.2s;
 }
 
 .logout-btn:hover {
-  background: rgba(200, 0, 0, 0.12);
+  background: rgba(239, 68, 68, 0.1);
 }
 
 /* =========================================
-   DARK MODE
+   DARK MODE SECTION
 ========================================= */
 .admin-darkmode-section {
   margin-top: auto;
-  padding-top: 15px;
+  padding-top: 20px;
   border-top: 1px solid var(--border-light);
   display: flex;
   justify-content: space-between;
   align-items: center;
+  overflow: hidden;
 }
 
 .darkmode-text {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
-/* SWITCH */
+/* SWITCH TOGGLE */
 .switch {
   position: relative;
-  width: 45px;
-  height: 22px;
+  width: 40px;
+  height: 20px;
+  flex-shrink: 0;
 }
 
 .switch input {
   opacity: 0;
+  width: 0;
+  height: 0;
 }
 
 .slider {
   position: absolute;
-  inset: 0;
-  background: #999;
-  border-radius: 50px;
   cursor: pointer;
-  transition: 0.3s;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  border-radius: 34px;
+  transition: 0.4s;
 }
 
 .slider:before {
-  content: "";
   position: absolute;
-  height: 16px;
-  width: 16px;
-  background: white;
+  content: "";
+  height: 14px;
+  width: 14px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
   border-radius: 50%;
-  top: 3px;
-  left: 4px;
-  transition: 0.3s;
+  transition: 0.4s;
 }
 
 input:checked + .slider {
-  background: #4f7ee7;
+  background-color: var(--active-color);
 }
 
 input:checked + .slider:before {
-  transform: translateX(22px);
+  transform: translateX(20px);
+}
+
+/* =========================================
+   IMPORTANT: HIDE SIDEBAR ON PRINT
+   (Required for Barcode/QR Printing)
+========================================= */
+@media print {
+  .admin-sidebar {
+    display: none !important;
+  }
+
+  /* Remove body margin on print so content is full width */
+  body {
+    padding-left: 0 !important;
+    margin-left: 0 !important;
+  }
 }

@@ -8,21 +8,29 @@ const stockMovementSchema = new mongoose.Schema(
       required: true,
     },
 
+    // Optional: Only for Stock In
     supplier: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Supplier",
-      required: false, // for stock-out, supplier is not needed
+      required: false,
     },
 
     type: {
       type: String,
-      enum: ["IN", "OUT"],
+      enum: ["IN", "OUT"], // IN = Stock In, OUT = Stock Out/Sale/Damage
       required: true,
     },
 
     quantity: {
       type: Number,
       required: true,
+    },
+
+    // NEW FIELD: Snapshots the total stock AFTER this action
+    // (Useful to see history: "Stock became 50 after adding 10")
+    balanceAfter: {
+      type: Number,
+      required: false,
     },
 
     notes: {
@@ -40,7 +48,7 @@ const stockMovementSchema = new mongoose.Schema(
       default: Date.now,
     },
 
-    // Optional: sino nag input (admin or user)
+    // Who performed the action?
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -49,4 +57,9 @@ const stockMovementSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export default mongoose.model("StockMovement", stockMovementSchema);
+// --- ANTI-CRASH FIX (Important!) ---
+const StockMovement =
+  mongoose.models.StockMovement ||
+  mongoose.model("StockMovement", stockMovementSchema);
+
+export default StockMovement;

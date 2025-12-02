@@ -1,0 +1,125 @@
+/* UserProducts.css */
+
+/* =========================================
+   1. THEME VARIABLES (Rose Gold)
+   ========================================= */
+:root {
+  --brand-color: #db2777; /* Deep Rose Pink */
+  --brand-hover: #be185d; /* Darker Pink */
+  --brand-light: #fce7f3; /* Light Pink Background */
+  --text-dark: #1f2937;
+  --text-muted: #6b7280;
+}
+
+/* =========================================
+   2. SEARCH BAR STYLING
+   ========================================= */
+.input-group {
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+
+.input-group:focus-within {
+  border-color: var(--brand-color);
+  box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.1);
+}
+
+.input-group-text {
+  background-color: #fff !important;
+  color: var(--text-muted);
+}
+
+.form-control:focus {
+  box-shadow: none;
+}
+
+/* Filter Button */
+.input-group .btn-primary {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+/* =========================================
+   3. PRODUCT CARD STYLING
+   ========================================= */
+.product-card {
+  border-radius: 12px !important;
+  transition: all 0.3s ease-in-out;
+  background-color: #fff;
+  overflow: hidden;
+}
+
+/* Hover Effect: Lift up and add shadow */
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Image Area */
+.product-card img {
+  transition: transform 0.3s ease;
+}
+
+.product-card:hover img {
+  transform: scale(1.05); /* Slight zoom on hover */
+}
+
+/* Badges (Stock Status) */
+.badge {
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* Title Truncate (Dots if too long) */
+.card-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* =========================================
+   4. BUTTON OVERRIDES (Rose Gold Theme)
+   ========================================= */
+
+/* Primary Button (Filter) */
+.btn-primary {
+  background-color: var(--brand-color) !important;
+  border-color: var(--brand-color) !important;
+}
+
+.btn-primary:hover {
+  background-color: var(--brand-hover) !important;
+  border-color: var(--brand-hover) !important;
+}
+
+/* Outline Button (Add Stock) */
+.btn-outline-primary {
+  color: var(--brand-color) !important;
+  border-color: var(--brand-color) !important;
+  font-weight: 600;
+}
+
+.btn-outline-primary:hover {
+  background-color: var(--brand-color) !important;
+  color: #fff !important;
+}
+
+/* Spinner Color */
+.text-primary {
+  color: var(--brand-color) !important;
+}
+
+/* =========================================
+   5. RESPONSIVE TWEAKS
+   ========================================= */
+@media (max-width: 576px) {
+  .product-card {
+    /* On mobile, make cards slightly smaller if needed */
+    font-size: 0.95rem;
+  }
+}

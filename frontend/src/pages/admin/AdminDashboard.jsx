@@ -2,16 +2,29 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import AdminSidebar from "../../components/AdminSidebar";
-import "./AdminDashboard.css";
+import "./AdminDashboard.css"; // Ensure you have the CSS file
 
 import {
-  LineChart,
-  Line,
+  Package,
+  AlertTriangle,
+  Clock,
+  DollarSign,
+  TrendingUp,
+  PlusCircle,
+  List,
+  User,
+  ShoppingCart,
+} from "lucide-react";
+
+import {
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
   Tooltip,
   CartesianGrid,
   ResponsiveContainer,
+  Legend,
 } from "recharts";
 
 export default function AdminDashboard() {
@@ -24,178 +37,332 @@ export default function AdminDashboard() {
   });
 
   const [chartData, setChartData] = useState([]);
-
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-  const user = JSON.parse(localStorage.getItem("userInfo"));
+
+  const user = JSON.parse(localStorage.getItem("userInfo")) || {};
 
   useEffect(() => {
-    if (!user || user.role !== "Admin") {
+    if (!user.token || user.role !== "Admin") {
       navigate("/login");
       return;
     }
-
-    loadProductStats();
-    loadSalesStats();
+    loadDashboardData();
+    // eslint-disable-next-line
   }, []);
 
-  const loadProductStats = () => {
-    axios
-      .get("http://localhost:5000/api/products", {
-        headers: { Authorization: `Bearer ${user.token}` },
-      })
-      .then((res) => {
-        const products = res.data.products || [];
+  const loadDashboardData = async () => {
+    try {
+      const config = { headers: { Authorization: `Bearer ${user.token}` } };
 
-        const lowStock = products.filter((p) => p.stock <= 10).length;
-        const recentlyAdded = products.filter(
-          (p) =>
-            (new Date() - new Date(p.createdAt)) / (1000 * 60 * 60 * 24) <= 7
-        ).length;
+      // 1. FETCH PRODUCTS
+      const prodRes = await axios.get(
+        "http://localhost:5000/api/products",
+        config
+      );
+      const products = prodRes.data.products || [];
 
-        setStats((prev) => ({
-          ...prev,
-          totalProducts: products.length,
-          lowStock,
-          recentlyAdded,
-        }));
-      })
-      .catch((err) => console.error(err));
-  };
+      const lowStock = products.filter(
+        (p) => (p.stock || p.quantity) <= 10
+      ).length;
+      const recentlyAdded = products.filter(
+        (p) => (new Date() - new Date(p.createdAt)) / (1000 * 60 * 60 * 24) <= 7
+      ).length;
 
-  const loadSalesStats = () => {
-    axios
-      .get("http://localhost:5000/api/sales/history", {
-        headers: { Authorization: `Bearer ${user.token}` },
-      })
-      .then((res) => {
-        const sales = res.data.sales || [];
+      // 2. FETCH SALES HISTORY (ALL)
+      const salesRes = await axios.get(
+        "http://localhost:5000/api/sales",
+        config
+      );
+      const sales = salesRes.data || [];
 
-        let totalSales = 0;
-        let totalProfit = 0;
-        const chartFormatted = [];
+      let grandTotalSales = 0;
+      let grandTotalProfit = 0;
 
-        sales.forEach((sale) => {
-          totalSales += sale.totalAmount;
+      // Grouping for Chart
+      const groupedData = {};
 
-          let profitPerSale = 0;
+      sales.forEach((sale) => {
+        // --- CRITICAL FIX: IGNORE REFUNDED SALES ---
+        // Kung refunded, skip na. Hindi isasama sa total at chart.
+        if (sale.refunded === true) return;
 
-          sale.items.forEach((item) => {
+        const saleAmount = sale.totalAmount || 0;
+        grandTotalSales += saleAmount;
+
+        // Profit Calculation (Fallback for Old Data)
+        let saleProfit = sale.totalProfit;
+        if (saleProfit === undefined || saleProfit === 0) {
+          saleProfit = sale.items.reduce((acc, item) => {
             const cost = item.cost || 0;
-            const sell = item.price || 0;
-            profitPerSale += (sell - cost) * item.quantity;
-          });
+            const price = item.price || item.priceOverride || 0;
+            const qty = item.quantity || 1;
+            return acc + (price - cost) * qty;
+          }, 0);
+        }
+        grandTotalProfit += saleProfit;
 
-          totalProfit += profitPerSale;
-
-          chartFormatted.push({
-            date: new Date(sale.createdAt).toLocaleDateString(),
-            sales: sale.totalAmount,
-            profit: profitPerSale,
-          });
+        // Group by Date
+        const date = new Date(sale.createdAt).toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
         });
 
-        setStats((prev) => ({
-          ...prev,
-          totalSales,
-          totalProfit,
-        }));
+        if (!groupedData[date]) {
+          groupedData[date] = { date, sales: 0, profit: 0 };
+        }
+        groupedData[date].sales += saleAmount;
+        groupedData[date].profit += saleProfit;
+      });
 
-        setChartData(chartFormatted.reverse());
-      })
-      .catch((err) => console.error(err));
+      // Update Stats State
+      setStats({
+        totalProducts: products.length,
+        lowStock,
+        recentlyAdded,
+        totalSales: grandTotalSales,
+        totalProfit: grandTotalProfit,
+      });
+
+      // Update Chart State (Sort by Date)
+      const chartArray = Object.values(groupedData).sort((a, b) => {
+        return new Date(a.date) - new Date(b.date);
+      });
+
+      setChartData(chartArray.slice(-7)); // Last 7 active days
+      setLoading(false);
+    } catch (err) {
+      console.error("Error loading dashboard:", err);
+      setLoading(false);
+    }
   };
 
+  // Helper Component for Cards
+  const StatCard = ({ title, value, icon: Icon, colorClass, subText }) => (
+    <div className="col-12 col-sm-6 col-xl-3">
+      <div className="card shadow-sm border-0 h-100">
+        <div className="card-body d-flex align-items-center justify-content-between">
+          <div>
+            <h6
+              className="text-muted text-uppercase mb-2 fw-bold"
+              style={{ fontSize: "0.75rem" }}
+            >
+              {title}
+            </h6>
+            <h3 className="mb-0 fw-bold text-dark">{value}</h3>
+            {subText && (
+              <small
+                className="text-danger fw-bold"
+                style={{ fontSize: "0.7rem" }}
+              >
+                {subText}
+              </small>
+            )}
+          </div>
+          <div
+            className={`p-3 rounded-circle ${colorClass} bg-opacity-10 d-flex align-items-center justify-content-center`}
+          >
+            <Icon size={24} className={colorClass.replace("bg-", "text-")} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="container-fluid p-4">
-      <div className="row">
-        {/* LEFT SIDEBAR */}
-        <div className="col-12 col-md-3 col-lg-2 mb-4">
-          
+    <div className="container-fluid bg-light min-vh-100 p-0">
+      <div className="col-auto d-none d-md-block">
+        <AdminSidebar />
+      </div>
+
+      <div className="admin-main-content">
+        {/* HEADER */}
+        <div className="d-flex justify-content-between align-items-center mb-4 pt-3 pt-md-0">
+          <div>
+            <h2 className="fw-bold text-dark mb-1">Dashboard Overview</h2>
+            <p className="text-muted mb-0">
+              Welcome back, {user.name || "Admin"}!
+            </p>
+          </div>
+          <Link
+            to="/profile"
+            className="btn btn-white border shadow-sm d-flex align-items-center gap-2"
+          >
+            <User size={18} /> Profile
+          </Link>
         </div>
 
-        {/* MAIN DASHBOARD */}
-        <div className="col-12 col-md-9 col-lg-10">
-          <h1 className="mb-4 fw-bold">Welcome, {user.name} 👋</h1>
+        {/* STATS ROW */}
+        <div className="row g-3 mb-4">
+          <StatCard
+            title="Total Revenue"
+            value={`₱${stats.totalSales.toLocaleString(undefined, {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}`}
+            icon={DollarSign}
+            colorClass="bg-success"
+          />
+          <StatCard
+            title="Total Profit"
+            value={`₱${stats.totalProfit.toLocaleString(undefined, {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}`}
+            icon={TrendingUp}
+            colorClass="bg-info"
+          />
+          <StatCard
+            title="Low Stock Items"
+            value={stats.lowStock}
+            icon={AlertTriangle}
+            colorClass="bg-warning"
+            subText={stats.lowStock > 0 ? "Action Needed" : ""}
+          />
+          <StatCard
+            title="Total Products"
+            value={stats.totalProducts}
+            icon={Package}
+            colorClass="bg-primary"
+          />
+        </div>
 
-          {/* STATS CARDS */}
-          <div className="row g-3">
-            <div className="col-md-4 col-lg-3">
-              <div className="stat-card p-3 text-center">
-                <h2>{stats.totalProducts}</h2>
-                <p>Total Products</p>
+        {/* CHART & ACTIONS */}
+        <div className="row g-4">
+          <div className="col-lg-8">
+            <div className="card shadow-sm border-0 h-100">
+              <div className="card-header bg-white py-3 border-bottom-0">
+                <h5 className="mb-0 fw-bold d-flex align-items-center gap-2">
+                  <TrendingUp size={20} className="text-primary" /> Sales &
+                  Profit (Active)
+                </h5>
               </div>
-            </div>
-
-            <div className="col-md-4 col-lg-3">
-              <div className="stat-card p-3 text-center">
-                <h2>{stats.lowStock}</h2>
-                <p>Low Stock</p>
-              </div>
-            </div>
-
-            <div className="col-md-4 col-lg-3">
-              <div className="stat-card p-3 text-center">
-                <h2>{stats.recentlyAdded}</h2>
-                <p>Recently Added</p>
-              </div>
-            </div>
-
-            <div className="col-md-4 col-lg-3">
-              <div className="stat-card p-3 text-center">
-                <h2>₱{stats.totalSales.toLocaleString()}</h2>
-                <p>Total Sales</p>
-              </div>
-            </div>
-
-            <div className="col-md-4 col-lg-3">
-              <div className="stat-card p-3 text-center">
-                <h2>₱{stats.totalProfit.toLocaleString()}</h2>
-                <p>Total Profit</p>
+              <div className="card-body">
+                {loading ? (
+                  <div className="text-center py-5 text-muted">
+                    Loading Data...
+                  </div>
+                ) : chartData.length === 0 ? (
+                  <div className="text-center py-5 text-muted">
+                    No active sales data.
+                  </div>
+                ) : (
+                  <ResponsiveContainer width="100%" height={320}>
+                    <AreaChart
+                      data={chartData}
+                      margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
+                    >
+                      <defs>
+                        <linearGradient
+                          id="colorSales"
+                          x1="0"
+                          y1="0"
+                          x2="0"
+                          y2="1"
+                        >
+                          <stop
+                            offset="5%"
+                            stopColor="#0d6efd"
+                            stopOpacity={0.8}
+                          />
+                          <stop
+                            offset="95%"
+                            stopColor="#0d6efd"
+                            stopOpacity={0}
+                          />
+                        </linearGradient>
+                        <linearGradient
+                          id="colorProfit"
+                          x1="0"
+                          y1="0"
+                          x2="0"
+                          y2="1"
+                        >
+                          <stop
+                            offset="5%"
+                            stopColor="#198754"
+                            stopOpacity={0.8}
+                          />
+                          <stop
+                            offset="95%"
+                            stopColor="#198754"
+                            stopOpacity={0}
+                          />
+                        </linearGradient>
+                      </defs>
+                      <XAxis
+                        dataKey="date"
+                        tick={{ fontSize: 12 }}
+                        axisLine={false}
+                        tickLine={false}
+                      />
+                      <YAxis
+                        tick={{ fontSize: 12 }}
+                        axisLine={false}
+                        tickLine={false}
+                      />
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        vertical={false}
+                        stroke="#f0f0f0"
+                      />
+                      <Tooltip
+                        contentStyle={{
+                          borderRadius: "12px",
+                          border: "none",
+                          boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
+                        }}
+                      />
+                      <Legend verticalAlign="top" height={36} />
+                      <Area
+                        type="monotone"
+                        dataKey="sales"
+                        stroke="#0d6efd"
+                        fillOpacity={1}
+                        fill="url(#colorSales)"
+                        name="Sales"
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey="profit"
+                        stroke="#198754"
+                        fillOpacity={1}
+                        fill="url(#colorProfit)"
+                        name="Profit"
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                )}
               </div>
             </div>
           </div>
 
-          {/* CHART */}
-          <div className="mt-5 card p-4 shadow-sm">
-            <h4 className="mb-3">📊 Sales & Profit Overview</h4>
-
-            <ResponsiveContainer width="100%" height={350}>
-              <LineChart
-                data={chartData}
-                margin={{ top: 20, right: 40, bottom: 20, left: 0 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="date" />
-                <YAxis />
-                <Tooltip />
-
-                <Line
-                  type="monotone"
-                  dataKey="sales"
-                  stroke="#1E90FF"
-                  strokeWidth={3}
-                  name="Sales"
-                />
-                <Line
-                  type="monotone"
-                  dataKey="profit"
-                  stroke="#4CAF50"
-                  strokeWidth={3}
-                  name="Profit"
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-
-          {/* ACTION BUTTONS */}
-          <div className="mt-4 d-flex gap-3">
-            <Link to="/admin/add" className="btn btn-primary">
-              ➕ Add Product
-            </Link>
-
-            <Link to="/admin/products" className="btn btn-outline-primary">
-              View Products
-            </Link>
+          <div className="col-lg-4">
+            <div className="card shadow-sm border-0 h-100">
+              <div className="card-header bg-white py-3 border-bottom-0">
+                <h5 className="mb-0 fw-bold">Quick Actions</h5>
+              </div>
+              <div className="card-body d-flex flex-column gap-3">
+                <Link
+                  to="/admin/add"
+                  className="btn btn-primary py-3 d-flex align-items-center justify-content-center gap-2 fw-semibold shadow-sm"
+                >
+                  <PlusCircle size={20} /> Add New Product
+                </Link>
+                <Link
+                  to="/admin/products"
+                  className="btn btn-outline-dark py-3 d-flex align-items-center justify-content-center gap-2 fw-semibold"
+                >
+                  <List size={20} /> Manage Inventory
+                </Link>
+                <Link
+                  to="/admin/sales/create"
+                  className="btn btn-outline-success py-3 d-flex align-items-center justify-content-center gap-2 fw-semibold"
+                >
+                  <ShoppingCart size={20} /> Record New Sale
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </div>

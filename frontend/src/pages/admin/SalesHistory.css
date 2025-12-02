@@ -1,0 +1,182 @@
+/* =========================================
+   1. GENERAL TABLE STYLING (DESKTOP)
+   ========================================= */
+
+/* Card Container for the table */
+.card {
+  border-radius: 12px;
+  overflow: hidden; /* Keeps borders clean */
+}
+
+/* Table Header */
+.table thead th {
+  background-color: #f8f9fa;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.5px;
+  color: #6c757d;
+  border-bottom: 2px solid #e9ecef;
+  padding: 16px;
+}
+
+/* Table Body */
+.table tbody td {
+  vertical-align: middle;
+  padding: 1rem;
+  font-size: 0.9rem;
+  color: #333;
+}
+
+/* Hover Effect */
+.table-hover tbody tr:hover {
+  background-color: #f8f9fa;
+}
+
+/* =========================================
+   2. MOBILE RESPONSIVENESS (Max Width 768px)
+   ========================================= */
+@media (max-width: 768px) {
+  /* --- A. LAYOUT OVERRIDES --- */
+
+  /* CRITICAL: This overrides the inline style={{ marginLeft: "250px" }} 
+     in your React component so the content fits on mobile screens.
+  */
+  .col.p-4 {
+    margin-left: 0 !important;
+    padding: 1rem !important;
+    width: 100% !important;
+  }
+
+  /* --- B. TRANSFORM TABLE INTO CARD LIST --- */
+
+  /* 1. Force table elements to stack vertically */
+  .table-responsive table,
+  .table-responsive thead,
+  .table-responsive tbody,
+  .table-responsive th,
+  .table-responsive td,
+  .table-responsive tr {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  /* 2. Hide the Table Header Row */
+  .table-responsive thead tr {
+    position: absolute;
+    top: -9999px;
+    left: -9999px;
+  }
+
+  /* 3. Style Rows as Individual Cards */
+  .table-responsive tbody tr {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    margin-bottom: 20px !important; /* Space between cards */
+    padding: 20px !important;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+  }
+
+  /* 4. Style Cells inside the Card */
+  .table-responsive td {
+    border: none !important;
+    padding: 8px 0 !important;
+    position: relative;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* --- C. SPECIFIC COLUMN LABELS & STYLING --- */
+
+  /* COLUMN 1: DATE (Header of the card) */
+  .table-responsive td:nth-of-type(1) {
+    border-bottom: 1px solid #f0f0f0 !important;
+    margin-bottom: 10px;
+    padding-bottom: 10px !important;
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  /* COLUMN 2: COMPANY */
+  .table-responsive td:nth-of-type(2)::before {
+    content: "Client / Company:";
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #999;
+    margin-bottom: 2px;
+  }
+
+  /* COLUMN 3: ITEMS */
+  .table-responsive td:nth-of-type(3)::before {
+    content: "Items Purchased:";
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #999;
+    margin-bottom: 2px;
+  }
+  .table-responsive td:nth-of-type(3) {
+    background-color: #f9f9f9;
+    padding: 10px !important;
+    border-radius: 8px;
+    width: 100%;
+    margin-bottom: 8px;
+  }
+
+  /* COLUMN 4: TOTAL AMOUNT (Highlighted) */
+  .table-responsive td:nth-of-type(4) {
+    margin-top: 5px;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #e8f5e9; /* Light Green Background */
+    padding: 12px !important;
+    border-radius: 8px;
+    color: #198754;
+    font-weight: 800;
+    font-size: 1.1rem;
+  }
+
+  .table-responsive td:nth-of-type(4)::before {
+    content: "Total Amount:";
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #555;
+    text-transform: uppercase;
+  }
+
+  /* COLUMN 5: PROCESSED BY */
+  .table-responsive td:nth-of-type(5) {
+    font-size: 0.8rem;
+    color: #999;
+    margin-top: 10px;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+  }
+  .table-responsive td:nth-of-type(5)::before {
+    content: "Processed By:";
+    font-weight: 600;
+  }
+
+  /* COLUMN 6: ACTION BUTTON */
+  .table-responsive td:nth-of-type(6) {
+    margin-top: 15px;
+    padding-top: 15px !important;
+    border-top: 1px dashed #eee !important;
+    width: 100%;
+    display: block;
+  }
+
+  .table-responsive td:nth-of-type(6) button {
+    width: 100%;
+    padding: 12px;
+    font-weight: 600;
+    border-radius: 8px;
+  }
+}

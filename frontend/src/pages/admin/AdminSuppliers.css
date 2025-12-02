@@ -1,0 +1,217 @@
+/* AdminSuppliers.css */
+
+/* =========================================
+   1. THEME VARIABLES (Rose Gold)
+   ========================================= */
+:root {
+  --brand-color: #db2777; /* Deep Rose Pink */
+  --brand-hover: #be185d; /* Darker Pink */
+  --brand-light: #fce7f3; /* Light Pink Background */
+  --text-dark: #1f2937; /* Charcoal */
+  --text-muted: #6b7280; /* Gray */
+  --bg-light: #f8f9fa; /* Light Gray Background */
+}
+
+/* =========================================
+   2. PAGE LAYOUT
+   ========================================= */
+.admin-main-content {
+  padding: 20px;
+  margin-left: 0;
+  min-height: 100vh;
+  transition: margin-left 0.3s ease;
+}
+
+@media (min-width: 768px) {
+  .admin-main-content {
+    margin-left: 80px; /* Space for mini sidebar */
+    padding: 30px;
+  }
+}
+
+/* Center the title area */
+h2.text-dark {
+  font-size: 1.5rem;
+  letter-spacing: -0.5px;
+}
+
+/* =========================================
+   3. CARD STYLING
+   ========================================= */
+.card {
+  border-radius: 12px !important;
+  overflow: visible !important; /* Allow dropdowns to overflow */
+  border: 1px solid rgba(0, 0, 0, 0.05) !important;
+}
+
+.card-header {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  background-color: #fff !important;
+  border-top-left-radius: 12px !important;
+  border-top-right-radius: 12px !important;
+}
+
+/* =========================================
+   4. INPUTS & FORM
+   ========================================= */
+.form-label {
+  font-size: 0.8rem;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.input-group-text {
+  background-color: #f8f9fa !important;
+  border-color: #dee2e6;
+  color: var(--text-muted);
+}
+
+.form-control:focus {
+  border-color: var(--brand-color);
+  box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.15);
+}
+
+/* =========================================
+   5. REACT-SELECT OVERRIDES (Global)
+   ========================================= */
+/* Ensure dropdown menu appears on top */
+.css-13cymwt-control,
+.css-t3ipsp-control {
+  border-radius: 0.375rem !important;
+  min-height: 38px !important;
+}
+
+/* =========================================
+   6. BUTTONS (Themed)
+   ========================================= */
+.text-primary {
+  color: var(--brand-color) !important;
+}
+
+.btn-primary {
+  background-color: var(--brand-color) !important;
+  border-color: var(--brand-color) !important;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--brand-hover) !important;
+  border-color: var(--brand-hover) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(219, 39, 119, 0.2);
+}
+
+.btn-outline-primary {
+  color: var(--brand-color) !important;
+  border-color: var(--brand-color) !important;
+}
+
+.btn-outline-primary:hover {
+  background-color: var(--brand-color) !important;
+  color: white !important;
+}
+
+/* =========================================
+   7. TABLE STYLING (Desktop)
+   ========================================= */
+.table thead th {
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+  background-color: #f9fafb;
+  border-bottom: 2px solid #e5e7eb;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+}
+
+.table tbody td {
+  vertical-align: middle;
+  color: var(--text-dark);
+  font-size: 0.9rem;
+}
+
+.table-active {
+  background-color: var(
+    --brand-light
+  ) !important; /* Highlight row being edited */
+}
+
+/* =========================================
+   8. MOBILE CARDS (Responsive List)
+   ========================================= */
+.supplier-mobile-card {
+  background: white;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s;
+}
+
+.supplier-mobile-card:active {
+  transform: scale(0.98);
+}
+
+.supplier-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #9ca3af; /* Muted gray */
+  margin-top: 10px;
+  margin-bottom: 4px;
+}
+
+.supplier-value {
+  font-size: 0.95rem;
+  color: var(--text-dark);
+  font-weight: 500;
+}
+
+/* =========================================
+   9. MODAL & MAP
+   ========================================= */
+.modal-backdrop {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  border-radius: 0 0 12px 12px; /* Round bottom corners only */
+}
+
+/* Fix map z-index issue with modal */
+.modal-content {
+  z-index: 1060;
+  overflow: hidden; /* Keep map corners rounded */
+}
+
+/* =========================================
+   10. RESPONSIVE TWEAKS
+   ========================================= */
+@media (max-width: 768px) {
+  /* On mobile, reduce padding */
+  .admin-main-content {
+    padding: 15px;
+  }
+
+  /* Make buttons full width on mobile if needed */
+  .btn-mobile-full {
+    width: 100%;
+    justify-content: center;
+  }
+}
+/* Mobile Cards */
+.supplier-mobile-card {
+  background: white;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  /* Ensure it's block display */
+  display: block;
+}

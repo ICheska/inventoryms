@@ -1,222 +1,169 @@
 import Product from "../models/productModel.js";
-import StockIn from "../models/stockin.js";
-import StockOut from "../models/stockout.js";
-import InventoryLog from "../models/inventorylog.js";
 import StockMovement from "../models/StockMovementModel.js";
+import Supplier from "../models/SupplierModel.js";
 
-// -----------------------------
-// STOCK IN
-// -----------------------------
-export const StockInModel = async (req, res) => {
-  try {
-    const { productId, supplier, quantity, costPrice } = req.body;
-
-    const product = await Product.findById(productId);
-    if (!product) return res.status(404).json({ message: "Product not found" });
-
-    const beforeQty = product.stock;
-    const afterQty = beforeQty + quantity;
-
-    product.stock = afterQty;
-    await product.save();
-
-    await StockIn.create({
-      product: productId,
-      supplier,
-      quantity,
-      costPrice,
-      performedBy: req.user._id,
-    });
-
-    await InventoryLog.create({
-      product: productId,
-      type: "IN",
-      qtyChanged: quantity,
-      beforeQty,
-      afterQty,
-      performedBy: req.user._id,
-    });
-
-    res.json({ message: "Stock In successful" });
-  } catch (err) {
-    res.status(500).json({ message: "Stock In failed", error: err.message });
-  }
-};
-
-// -----------------------------
-// STOCK OUT
-// -----------------------------
-export const StockOutModel = async (req, res) => {
-  try {
-    const { productId, quantity, type, reason } = req.body;
-
-    const product = await Product.findById(productId);
-    if (!product) return res.status(404).json({ message: "Product not found" });
-
-    if (quantity > product.stock) {
-      return res.status(400).json({ message: "Not enough stock available" });
-    }
-
-    const beforeQty = product.stock;
-    const afterQty = beforeQty - quantity;
-
-    product.stock = afterQty;
-    await product.save();
-
-    await StockOut.create({
-      product: productId,
-      quantity,
-      type,
-      reason,
-      performedBy: req.user._id,
-    });
-
-    await InventoryLog.create({
-      product: productId,
-      type: "OUT",
-      qtyChanged: quantity,
-      beforeQty,
-      afterQty,
-      performedBy: req.user._id,
-    });
-
-    res.json({ message: "Stock Out successful" });
-  } catch (err) {
-    res.status(500).json({ message: "Stock Out failed", error: err.message });
-  }
-};
-
-// -----------------------------
-// INVENTORY LOGS
-// -----------------------------
-export const InventoryLogs = async (req, res) => {
-  try {
-    const logs = await InventoryLog.find()
-      .populate("product", "name")
-      .populate("performedBy", "name")
-      .sort({ createdAt: -1 });
-
-    res.json(logs);
-  } catch (err) {
-    res.status(500).json({ message: "Failed to load logs" });
-  }
-};
-
-
-// ADMIN: Stock In
+// ------------------------------------------------------------------
+// STOCK IN (Add Stock + Update Cost)
+// ------------------------------------------------------------------
 export const stockIn = async (req, res) => {
   try {
-    const { product: productId, quantity, supplier: supplierId, notes = "", invoiceNumber = "", date } = req.body;
+    const {
+      product: productId,
+      quantity,
+      cost, // <--- NEW: Accept cost from frontend
+      supplier: supplierId,
+      notes = "",
+      invoiceNumber = "",
+      date,
+    } = req.body;
+
     const qty = Number(quantity);
-    if (!productId || !qty || qty <= 0) return res.status(400).json({ message: "Invalid product or quantity" });
 
+    // 1. Validation
+    if (!productId)
+      return res.status(400).json({ message: "Product is required." });
+    if (!qty || qty <= 0)
+      return res.status(400).json({ message: "Valid quantity is required." });
+
+    // 2. Find Product
     const product = await Product.findById(productId);
-    if (!product) return res.status(404).json({ message: "Product not found" });
+    if (!product)
+      return res.status(404).json({ message: "Product not found." });
 
-    // update stock
-    product.stock = (product.stock || 0) + qty;
+    // 3. Update Product Stock & Cost
+    const oldStock = product.stock || 0;
+    product.stock = oldStock + qty;
+
+    // Update Cost if provided (Important for profit calculation)
+    if (cost && Number(cost) > 0) {
+      product.cost = Number(cost);
+    }
+
     await product.save();
 
-    // optional: record StockReceived (if you use this model elsewhere)
-    await StockReceived.create({
-      product: product._id,
-      quantity: qty,
-      supplier: supplierId || null,
-      dateReceived: date || new Date(),
-      notes,
-      user: req.user?._id
-    });
-
-    // create stock movement
+    // 4. Create Movement Log (History)
     const movement = await StockMovement.create({
       product: product._id,
-      supplier: supplierId || null,
       type: "IN",
       quantity: qty,
-      notes,
+      supplier: supplierId || null,
       invoiceNumber,
+      notes,
       date: date || new Date(),
-      user: req.user?._id
+      user: req.user ? req.user._id : null, // Who performed the action
+      balanceAfter: product.stock, // Optional: Useful for tracking history
     });
 
-    return res.status(201).json({ message: "Stock added", movement });
+    return res.status(201).json({
+      success: true,
+      message: `Successfully added ${qty} items to ${product.name}`,
+      currentStock: product.stock,
+      movement,
+    });
   } catch (err) {
-    console.error("stockIn error:", err);
-    return res.status(500).json({ message: "Server error" });
+    console.error("Stock In Error:", err);
+    return res
+      .status(500)
+      .json({ message: "Server error processing Stock In." });
   }
 };
 
-// ADMIN: Stock Out
+// ------------------------------------------------------------------
+// STOCK OUT (Remove/Reduce Stock)
+// ------------------------------------------------------------------
 export const stockOut = async (req, res) => {
   try {
-    const { product: productId, quantity, releasedTo = "", purpose = "", date } = req.body;
+    const {
+      product: productId,
+      quantity,
+      notes = "",
+      reason = "Manual Adjustment", // e.g., "Damaged", "Expired", "Correction"
+      date,
+    } = req.body;
+
     const qty = Number(quantity);
-    if (!productId || !qty || qty <= 0) return res.status(400).json({ message: "Invalid product or quantity" });
 
+    // 1. Validation
+    if (!productId)
+      return res.status(400).json({ message: "Product is required." });
+    if (!qty || qty <= 0)
+      return res.status(400).json({ message: "Valid quantity is required." });
+
+    // 2. Find Product
     const product = await Product.findById(productId);
-    if (!product) return res.status(404).json({ message: "Product not found" });
+    if (!product)
+      return res.status(404).json({ message: "Product not found." });
 
-    if ((product.stock || 0) < qty) {
-      return res.status(400).json({ message: `Not enough stock. Available: ${product.stock}` });
+    // 3. Check Stock Availability
+    const currentStock = product.stock || 0;
+    if (currentStock < qty) {
+      return res
+        .status(400)
+        .json({ message: `Not enough stock. Available: ${currentStock}` });
     }
 
-    // deduct
-    product.stock -= qty;
+    // 4. Deduct Stock
+    product.stock = currentStock - qty;
     await product.save();
 
-    // create movement record
+    // 5. Create Movement Log
     const movement = await StockMovement.create({
       product: product._id,
       type: "OUT",
       quantity: qty,
-      notes: purpose,
-      invoiceNumber: "", // optional
+      notes: `${reason} - ${notes}`, // Combine reason and notes
       date: date || new Date(),
-      user: req.user?._id,
-      supplier: null,
-      // optionally add releasedTo in notes or a new field if you want
+      user: req.user ? req.user._id : null,
+      balanceAfter: product.stock,
     });
 
-    return res.status(201).json({ message: "Stock removed", movement });
+    return res.status(201).json({
+      success: true,
+      message: `Successfully removed ${qty} items from ${product.name}`,
+      currentStock: product.stock,
+      movement,
+    });
   } catch (err) {
-    console.error("stockOut error:", err);
-    return res.status(500).json({ message: "Server error" });
+    console.error("Stock Out Error:", err);
+    return res
+      .status(500)
+      .json({ message: "Server error processing Stock Out." });
   }
 };
 
-// GET: inventory logs (admin: returns all, user: maybe filter to user's products)
+// ------------------------------------------------------------------
+// GET INVENTORY LOGS (Stock Movements)
+// ------------------------------------------------------------------
 export const getInventoryLogs = async (req, res) => {
   try {
-    // Optionally filter by user or product query param
+    // Query Filters
     const query = {};
-    // e.g. ?type=IN or OUT
-    if (req.query.type) query.type = req.query.type.toUpperCase();
-    if (req.query.product) query.product = req.query.product;
+    if (req.query.type) query.type = req.query.type.toUpperCase(); // Filter by IN/OUT
+    if (req.query.product) query.product = req.query.product; // Filter by Product ID
 
-    // If you want users to see only their own movements: 
-    // if (req.user.role === 'User') query.user = req.user._id;
-
+    // Fetch logs sorted by newest first
     const logs = await StockMovement.find(query)
-      .populate("product", "name")
-      .populate("supplier", "name")
-      .populate("user", "name email")
+      .populate("product", "name code") // Add product details
+      .populate("supplier", "name") // Add supplier name
+      .populate("user", "name email") // Add user info
       .sort({ date: -1 });
 
     return res.json(logs);
   } catch (err) {
-    console.error("getInventoryLogs error:", err);
-    return res.status(500).json({ message: "Server error" });
+    console.error("Get Logs Error:", err);
+    return res.status(500).json({ message: "Failed to fetch inventory logs." });
   }
 };
 
-// GET suppliers list (for dropdown)
+// ------------------------------------------------------------------
+// GET SUPPLIERS (Helper for Dropdowns)
+// ------------------------------------------------------------------
 export const getSuppliers = async (req, res) => {
   try {
     const suppliers = await Supplier.find().sort({ name: 1 });
     return res.json(suppliers);
   } catch (err) {
-    console.error("getSuppliers error:", err);
-    return res.status(500).json({ message: "Server error" });
+    console.error("Get Suppliers Error:", err);
+    return res.status(500).json({ message: "Failed to load suppliers." });
   }
 };
-

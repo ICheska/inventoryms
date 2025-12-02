@@ -1,93 +1,157 @@
-/* --- Main layout --- */
-.admin-container {
-  display: flex;
-  width: 100%;
-  min-height: 100vh;
+/* UserCreateSales.css */
+
+/* =========================================
+   1. THEME VARIABLES (Rose Gold)
+   ========================================= */
+:root {
+  --brand-color: #db2777; /* Deep Rose Pink */
+  --brand-hover: #be185d; /* Darker Pink */
+  --brand-light: #fce7f3; /* Light Pink Background */
+  --text-dark: #1f2937; /* Charcoal */
+  --text-muted: #6b7280; /* Gray */
+  --input-bg: #fff;
+  --border-color: #e5e7eb;
 }
 
-.admin-content {
-  flex: 1;
-  padding: 20px;
+/* =========================================
+   2. PAGE & LAYOUT
+   ========================================= */
+.sales-page {
+  background-color: #f9fafb !important;
 }
 
-/* --- Form (select, input, button) --- */
-.sales-form {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  margin: 20px 0;
+.card {
+  border: 1px solid rgba(0, 0, 0, 0.05) !important;
+  border-radius: 12px !important;
+  overflow: hidden; /* Keeps headers inside rounded corners */
 }
 
-.sales-form select,
-.sales-form input {
-  padding: 8px 12px;
-  font-size: 16px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
+/* Header Icons Color */
+.text-primary {
+  color: var(--brand-color) !important;
 }
 
-.sales-form button {
-  background: #4caf50;
-  color: white;
-  padding: 10px 18px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
+/* =========================================
+   3. INPUT FIELDS (Focus States)
+   ========================================= */
+.form-control,
+.form-select {
+  border-color: var(--border-color);
+  font-size: 0.95rem;
+  padding: 0.6rem 0.8rem;
 }
 
-.sales-form button:hover {
-  background: #43a047;
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--brand-color);
+  box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.15);
 }
 
-/* --- Table --- */
-.sales-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 20px;
+.input-group-text {
+  background-color: #f8f9fa;
+  color: var(--text-muted);
+  border-color: var(--border-color);
 }
 
-.sales-table th,
-.sales-table td {
-  border: 1px solid #ddd;
-  padding: 12px;
-  text-align: center;
+/* Input Group Focus inside tables */
+.input-group:focus-within .form-control,
+.input-group:focus-within .input-group-text,
+.input-group:focus-within .form-select {
+  border-color: var(--brand-color);
 }
 
-.sales-table th {
-  background-color: #f4f4f4;
+/* =========================================
+   4. BUTTONS (Themed)
+   ========================================= */
+
+/* Primary Button (Add to Cart) */
+.btn-primary {
+  background-color: var(--brand-color) !important;
+  border-color: var(--brand-color) !important;
+  font-weight: 600;
+  transition: all 0.2s ease;
 }
 
-/* Delete button */
-.delete-btn {
-  background: #e53935;
-  color: white;
-  padding: 6px 12px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
+.btn-primary:hover {
+  background-color: var(--brand-hover) !important;
+  border-color: var(--brand-hover) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(219, 39, 119, 0.2);
 }
 
-.delete-btn:hover {
-  background: #c62828;
+/* Success Button (Complete Sale) */
+.btn-success {
+  background-color: #10b981 !important; /* Emerald Green */
+  border-color: #10b981 !important;
+  font-weight: 700;
 }
 
-/* Total + submit */
-.sales-total {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 25px;
+.btn-success:hover {
+  background-color: #059669 !important;
+  border-color: #059669 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
 }
 
-.submit-btn {
-  background: #2196f3;
-  color: white;
-  padding: 10px 18px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
+/* Clear All Button */
+.btn-outline-danger {
+  color: #ef4444;
+  border-color: #ef4444;
 }
 
-.submit-btn:hover {
-  background: #1976d2;
+.btn-outline-danger:hover {
+  background-color: #ef4444;
+  color: #fff;
+}
+
+/* =========================================
+   5. TABLE STYLING
+   ========================================= */
+.table thead th {
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+  background-color: #f9fafb;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.table tbody td {
+  vertical-align: middle;
+  color: var(--text-dark);
+}
+
+/* Small inputs inside table */
+.table .form-control-sm {
+  height: 30px;
+  font-size: 0.85rem;
+}
+
+/* Remove borders on small buttons inside table */
+.table .btn-sm {
+  padding: 0.25rem 0.5rem;
+}
+
+/* =========================================
+   6. FOOTER & TOTALS
+   ========================================= */
+.profit-alert {
+  background-color: var(--brand-light);
+  border-color: #fbcfe8; /* Light Pink Border */
+  color: #9d174d; /* Dark Pink Text */
+  font-size: 0.9rem;
+}
+
+.total-text span {
+  color: var(--brand-color);
+  font-size: 1.5rem;
+}
+
+/* =========================================
+   7. RESPONSIVE
+   ========================================= */
+@media (max-width: 992px) {
+  /* On tablets/mobile, add spacing between the form card and the cart card */
+  .form-card {
+    margin-bottom: 1.5rem;
+  }
 }

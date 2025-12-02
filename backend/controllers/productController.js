@@ -3,7 +3,6 @@ import Product from "../models/productModel.js";
 import StockReceived from "../models/stockReceived.js";
 import StockMovement from "../models/StockMovementModel.js";
 
-
 //w
 /*export const getUserProducts = async (req, res) => {
   try {
@@ -16,13 +15,14 @@ import StockMovement from "../models/StockMovementModel.js";
 */
 export const getUserProducts = async (req, res) => {
   try {
-    const products = await Product.find({ user: req.user._id }).sort({ name: 1 });
+    const products = await Product.find({ user: req.user._id }).sort({
+      name: 1,
+    });
     res.json(products);
   } catch (error) {
     res.status(500).json({ message: "Failed to load products" });
   }
 };
-
 
 // Create product //o
 export const createProduct = async (req, res) => {
@@ -42,24 +42,21 @@ export const createProduct = async (req, res) => {
   }
 };
 
-
 export const getProducts = async (req, res) => {
   try {
     const products = await Product.find();
 
     // FIX: Ensure quantity is returned even if DB still uses "stock"
-    const updatedProducts = products.map(p => ({
+    const updatedProducts = products.map((p) => ({
       ...p._doc,
       quantity: p.quantity ?? p.stock ?? 0,
     }));
 
     res.json({ products: updatedProducts });
-
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
-
 
 /*export const getProducts = async (req, res) => {
   try {
@@ -77,9 +74,6 @@ export const getProducts = async (req, res) => {
   }
 };*/
 
-
-
-
 // Get product by ID //o
 export const getProductById = async (req, res) => {
   try {
@@ -90,9 +84,6 @@ export const getProductById = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
-
-
-
 
 // Update product //o
 export const updateProduct = async (req, res) => {
@@ -110,9 +101,6 @@ export const updateProduct = async (req, res) => {
   }
 };
 
-
-
-
 // Delete product //w
 export const deleteProduct = async (req, res) => {
   try {
@@ -122,7 +110,6 @@ export const deleteProduct = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
-
 
 // GET STOCK HISTORY //w
 
@@ -172,15 +159,11 @@ export const addStock = async (req, res) => {
       message: "Stock updated successfully",
       newStock: product.stock,
     });
-
   } catch (error) {
     console.error("Add stock error:", error);
     return res.status(500).json({ message: "Server error" });
   }
 };
-
-
-
 
 /*export const addStock = async (req, res) => {
   try {
@@ -244,4 +227,3 @@ export const addStock = async (req, res) => {
   }
 };
 */
-

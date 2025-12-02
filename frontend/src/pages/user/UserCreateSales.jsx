@@ -1,10 +1,17 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import AdminSidebar from "../../components/AdminSidebar";
-import Navbar from "../../components/Navbar";
-import "./UserCreateSales.css";
+import {
+  PlusCircle,
+  Trash2,
+  ShoppingCart,
+  DollarSign,
+  CheckCircle,
+  AlertCircle,
+} from "lucide-react";
+import "bootstrap/dist/css/bootstrap.min.css";
+import "./UserCreateSales.css"; // Imported the specific CSS file
 
-export default function CreateSales() {
+export default function UserCreateSales() {
   const [products, setProducts] = useState([]);
   const [cart, setCart] = useState([]);
   const [selectedProduct, setSelectedProduct] = useState("");
@@ -12,6 +19,7 @@ export default function CreateSales() {
   const [companyInput, setCompanyInput] = useState("");
   const [loadingProducts, setLoadingProducts] = useState(false);
 
+  // --- LOAD PRODUCTS ---
   useEffect(() => {
     const fetchProducts = async () => {
       setLoadingProducts(true);
@@ -33,6 +41,7 @@ export default function CreateSales() {
     fetchProducts();
   }, []);
 
+  // --- ADD TO CART ---
   const addToCart = () => {
     if (!selectedProduct) return alert("Select a product first!");
     const product = products.find((p) => p._id === selectedProduct);
@@ -67,6 +76,7 @@ export default function CreateSales() {
     setCompanyInput("");
   };
 
+  // --- CART OPERATIONS ---
   const removeItem = (id) => {
     setCart(cart.filter((c) => c._id !== id));
   };
@@ -101,26 +111,26 @@ export default function CreateSales() {
     );
   };
 
+  // --- TOTALS ---
   const grandTotal = cart.reduce((sum, i) => sum + Number(i.total), 0);
   const grandProfit = cart.reduce((sum, i) => sum + Number(i.profit), 0);
 
+  // --- SUBMIT ---
   const submitSale = async () => {
     if (cart.length === 0) return alert("Cart is empty!");
 
     try {
       const token = localStorage.getItem("token");
-
       const payload = {
         items: cart,
         totalAmount: grandTotal,
       };
 
-      // ✅ FIXED: removed /create
       await axios.post("http://localhost:5000/api/sales", payload, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      alert("Sale completed!");
+      alert("Sale completed successfully!");
       setCart([]);
     } catch (err) {
       console.error("Error submitting sale:", err.response?.data || err);
@@ -129,152 +139,250 @@ export default function CreateSales() {
   };
 
   return (
-    <div className="admin-container">
-     
-      <div className="admin-content">
-        <h1>Create Sales</h1>
-
-        <div className="sales-form">
-          <select
-            value={selectedProduct}
-            onChange={(e) => setSelectedProduct(e.target.value)}
-          >
-            <option value="">Select Product...</option>
-            {products.map((p) => (
-              <option key={p._id} value={p._id}>
-                {p.name} — Stock: {p.quantity}
-              </option>
-            ))}
-          </select>
-
-          <input
-            type="text"
-            placeholder="Company"
-            value={companyInput}
-            onChange={(e) => setCompanyInput(e.target.value)}
-          />
-
-          <input
-            type="number"
-            min="1"
-            value={quantity}
-            onChange={(e) => setQuantity(Number(e.target.value))}
-            placeholder="Quantity"
-          />
-
-          <button onClick={addToCart}>Add to Cart</button>
+    <div className="container-fluid p-4 bg-light min-vh-100 sales-page">
+      {/* HEADER */}
+      <div className="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h2 className="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+            <ShoppingCart className="text-primary" /> Create Sales
+          </h2>
+          <p className="text-muted mb-0">
+            Add items to cart and process transactions.
+          </p>
         </div>
+      </div>
 
-        <div className="table-wrapper">
-          <table className="sales-table">
-            <thead>
-              <tr>
-                <th>Product</th>
-                <th>Company</th>
-                <th>Price (₱)</th>
-                <th>Discount</th>
-                <th>Qty</th>
-                <th>Total (₱)</th>
-                <th>Profit (₱)</th>
-                <th>Remove</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {cart.map((item) => (
-                <tr key={item._id}>
-                  <td>{item.name}</td>
-                  <td>{item.company}</td>
-
-                  <td>
-                    <input
-                      type="number"
-                      value={item.priceOverride}
-                      onChange={(e) =>
-                        updateCartItem(item._id, {
-                          priceOverride: Number(e.target.value),
-                        })
-                      }
-                      style={{ width: 90 }}
-                    />
-                    <div style={{ fontSize: 12, color: "#666" }}>
-                      orig: {item.priceOriginal}
-                    </div>
-                  </td>
-
-                  <td>
-                    <div style={{ display: "flex", gap: 6 }}>
-                      <input
-                        type="number"
-                        value={item.discount}
-                        onChange={(e) =>
-                          updateCartItem(item._id, {
-                            discount: Number(e.target.value),
-                          })
-                        }
-                        style={{ width: 70 }}
-                      />
-                      <select
-                        value={item.discountType}
-                        onChange={(e) =>
-                          updateCartItem(item._id, {
-                            discountType: e.target.value,
-                          })
-                        }
-                      >
-                        <option value="amount">₱</option>
-                        <option value="percent">%</option>
-                      </select>
-                    </div>
-                  </td>
-
-                  <td>
-                    <input
-                      type="number"
-                      min="1"
-                      value={item.quantity}
-                      onChange={(e) =>
-                        updateCartItem(item._id, {
-                          quantity: Number(e.target.value),
-                        })
-                      }
-                      style={{ width: 70 }}
-                    />
-                  </td>
-
-                  <td>{item.total.toFixed(2)}</td>
-                  <td>{item.profit.toFixed(2)}</td>
-
-                  <td>
-                    <button
-                      className="delete-btn"
-                      onClick={() => removeItem(item._id)}
+      <div className="row g-4">
+        {/* LEFT COLUMN: ADD TO CART FORM */}
+        <div className="col-lg-4">
+          <div className="card shadow-sm border-0 h-100 form-card">
+            <div className="card-header bg-white py-3">
+              <h5 className="mb-0 fw-bold text-dark">Add Item</h5>
+            </div>
+            <div className="card-body">
+              {/* Product Select */}
+              <div className="mb-3">
+                <label className="form-label fw-bold small text-muted">
+                  Select Product
+                </label>
+                <select
+                  className="form-select"
+                  value={selectedProduct}
+                  onChange={(e) => setSelectedProduct(e.target.value)}
+                  disabled={loadingProducts}
+                >
+                  <option value="">-- Choose Product --</option>
+                  {products.map((p) => (
+                    <option
+                      key={p._id}
+                      value={p._id}
+                      disabled={p.quantity <= 0}
                     >
-                      X
-                    </button>
-                  </td>
-                </tr>
-              ))}
+                      {p.name} (Stock: {p.quantity}){" "}
+                      {p.quantity <= 0 ? "- Out of Stock" : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-              {cart.length === 0 && (
-                <tr>
-                  <td colSpan="8" style={{ textAlign: "center" }}>
-                    No items added yet.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+              {/* Company (Optional) */}
+              <div className="mb-3">
+                <label className="form-label fw-bold small text-muted">
+                  Customer / Company
+                </label>
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Optional"
+                  value={companyInput}
+                  onChange={(e) => setCompanyInput(e.target.value)}
+                />
+              </div>
+
+              {/* Quantity */}
+              <div className="mb-4">
+                <label className="form-label fw-bold small text-muted">
+                  Quantity
+                </label>
+                <input
+                  type="number"
+                  className="form-control"
+                  min="1"
+                  value={quantity}
+                  onChange={(e) => setQuantity(Number(e.target.value))}
+                />
+              </div>
+
+              {/* Add Button */}
+              <button
+                className="btn btn-primary w-100 py-2 d-flex align-items-center justify-content-center gap-2"
+                onClick={addToCart}
+              >
+                <PlusCircle size={18} /> Add to Cart
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div className="sales-total">
-          <h3>Total: ₱{grandTotal.toFixed(2)}</h3>
-          <div style={{ fontSize: 14, color: "#666" }}>
-            Estimated Profit: ₱{grandProfit.toFixed(2)}
+        {/* RIGHT COLUMN: CART TABLE */}
+        <div className="col-lg-8">
+          <div className="card shadow-sm border-0 cart-card">
+            <div className="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+              <h5 className="mb-0 fw-bold text-dark">
+                Current Cart ({cart.length})
+              </h5>
+              {cart.length > 0 && (
+                <button
+                  className="btn btn-sm btn-outline-danger"
+                  onClick={() => setCart([])}
+                >
+                  Clear All
+                </button>
+              )}
+            </div>
+
+            <div className="card-body p-0">
+              <div className="table-responsive">
+                <table className="table table-hover align-middle mb-0">
+                  <thead className="bg-light text-muted small text-uppercase">
+                    <tr>
+                      <th className="ps-4">Product</th>
+                      <th style={{ width: "130px" }}>Price</th>
+                      <th style={{ width: "160px" }}>Discount</th>
+                      <th style={{ width: "80px" }}>Qty</th>
+                      <th>Total</th>
+                      <th className="text-end pe-4">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {cart.length === 0 ? (
+                      <tr>
+                        <td colSpan="6" className="text-center py-5 text-muted">
+                          <AlertCircle size={40} className="mb-2 opacity-25" />
+                          <p>Cart is empty. Add items from the left.</p>
+                        </td>
+                      </tr>
+                    ) : (
+                      cart.map((item) => (
+                        <tr key={item._id}>
+                          <td className="ps-4">
+                            <div className="fw-bold text-dark">{item.name}</div>
+                            <small className="text-muted">{item.company}</small>
+                          </td>
+
+                          {/* Price Input */}
+                          <td>
+                            <div className="input-group input-group-sm">
+                              <span className="input-group-text px-1">₱</span>
+                              <input
+                                type="number"
+                                className="form-control px-1 text-center"
+                                value={item.priceOverride}
+                                onChange={(e) =>
+                                  updateCartItem(item._id, {
+                                    priceOverride: Number(e.target.value),
+                                  })
+                                }
+                              />
+                            </div>
+                            <small
+                              className="text-muted"
+                              style={{ fontSize: "0.7rem" }}
+                            >
+                              Orig: {item.priceOriginal}
+                            </small>
+                          </td>
+
+                          {/* Discount Input */}
+                          <td>
+                            <div className="input-group input-group-sm">
+                              <input
+                                type="number"
+                                className="form-control px-1 text-center"
+                                value={item.discount}
+                                onChange={(e) =>
+                                  updateCartItem(item._id, {
+                                    discount: Number(e.target.value),
+                                  })
+                                }
+                              />
+                              <select
+                                className="form-select px-1 bg-light"
+                                value={item.discountType}
+                                onChange={(e) =>
+                                  updateCartItem(item._id, {
+                                    discountType: e.target.value,
+                                  })
+                                }
+                                style={{ maxWidth: "60px" }}
+                              >
+                                <option value="amount">₱</option>
+                                <option value="percent">%</option>
+                              </select>
+                            </div>
+                          </td>
+
+                          {/* Quantity Input */}
+                          <td>
+                            <input
+                              type="number"
+                              className="form-control form-control-sm text-center"
+                              min="1"
+                              value={item.quantity}
+                              onChange={(e) =>
+                                updateCartItem(item._id, {
+                                  quantity: Number(e.target.value),
+                                })
+                              }
+                            />
+                          </td>
+
+                          <td className="fw-bold text-dark">
+                            ₱{item.total.toFixed(2)}
+                          </td>
+
+                          <td className="text-end pe-4">
+                            <button
+                              className="btn btn-sm btn-outline-danger border-0"
+                              onClick={() => removeItem(item._id)}
+                            >
+                              <Trash2 size={18} />
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* FOOTER TOTALS */}
+            <div className="card-footer bg-white border-top p-4">
+              <div className="row align-items-center">
+                <div className="col-md-6">
+                  <div className="alert alert-info mb-0 py-2 d-flex align-items-center gap-2 profit-alert">
+                    <DollarSign size={16} />
+                    <span>
+                      Est. Profit: <strong>₱{grandProfit.toFixed(2)}</strong>
+                    </span>
+                  </div>
+                </div>
+                <div className="col-md-6 text-md-end mt-3 mt-md-0">
+                  <h4 className="fw-bold mb-3 total-text">
+                    Total: <span>₱{grandTotal.toFixed(2)}</span>
+                  </h4>
+                  <button
+                    className="btn btn-success btn-lg px-5 d-inline-flex align-items-center gap-2 shadow-sm"
+                    onClick={submitSale}
+                    disabled={cart.length === 0}
+                  >
+                    <CheckCircle size={20} /> Complete Sale
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
-          <button className="submit-btn" onClick={submitSale}>
-            Complete Sale
-          </button>
         </div>
       </div>
     </div>
